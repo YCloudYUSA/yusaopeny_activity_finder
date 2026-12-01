@@ -2,7 +2,6 @@
 
 namespace Drupal\openy_activity_finder\Plugin\ActivityFinderBackend;
 
-use Drupal\Core\Extension\ModuleExtensionList;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\openy_activity_finder\Attribute\ActivityFinderBackend;
 use Drupal\openy_activity_finder\Plugin\ActivityFinderBackendPluginBase;
@@ -120,7 +119,8 @@ class MockBackend extends ActivityFinderBackendPluginBase {
         continue;
       }
       // `dates` may be a single date ("Jun 08") or a range ("Jun 08-Jun 09");
-      // shift each part and rejoin. Count the start (first) month for the facet.
+      // shift each part and rejoin. Count the start (first) month for the
+      // facet.
       $parts = explode('-', $row['dates']);
       $start_month = NULL;
       foreach ($parts as $p => $part) {
@@ -185,7 +185,9 @@ class MockBackend extends ActivityFinderBackendPluginBase {
   }
 
   /**
-   * Tag ids of a fixture row; the tags are sample data kept apart from the capture.
+   * Gets the tag ids of a fixture row.
+   *
+   * The tags are sample data kept apart from the capture.
    */
   protected function rowTagIds(array $row): array {
     $this->tagAssignments ??= $this->fixture('getCategoryTagAssignments');
@@ -238,8 +240,8 @@ class MockBackend extends ActivityFinderBackendPluginBase {
       return $rows;
     }
     return array_filter($rows, function ($row) use ($selected) {
-      $min = isset($row['min_age']) && $row['min_age'] !== null ? (int) $row['min_age'] : 0;
-      $max = isset($row['max_age']) && $row['max_age'] !== null ? (int) $row['max_age'] : PHP_INT_MAX;
+      $min = isset($row['min_age']) && $row['min_age'] !== NULL ? (int) $row['min_age'] : 0;
+      $max = isset($row['max_age']) && $row['max_age'] !== NULL ? (int) $row['max_age'] : PHP_INT_MAX;
       foreach ($selected as $age) {
         if ($age >= $min && $age <= $max) {
           return TRUE;
@@ -270,15 +272,22 @@ class MockBackend extends ActivityFinderBackendPluginBase {
       $timesStr = (string) ($row['times'] ?? '');
       $start    = $this->parseStartHour($timesStr);
       $end      = $this->parseEndHour($timesStr) ?? $start;
-      // Determine which time-of-day slots this session overlaps (Solr overlap logic).
+      // Determine which time-of-day slots this session overlaps (Solr overlap
+      // logic).
       // Morning [0,12): session overlaps if start < 12.
       // Afternoon [12,17): session overlaps if start < 17 AND end >= 12.
       // Evening [17,∞): session overlaps if start >= 17 OR end > 17.
       $sessionSlots = [];
       if ($start !== NULL && $end !== NULL) {
-        if ($start < 12) { $sessionSlots[] = 1; }
-        if ($start < 17 && $end >= 12) { $sessionSlots[] = 2; }
-        if ($start >= 17 || $end > 17) { $sessionSlots[] = 3; }
+        if ($start < 12) {
+          $sessionSlots[] = 1;
+        }
+        if ($start < 17 && $end >= 12) {
+          $sessionSlots[] = 2;
+        }
+        if ($start >= 17 || $end > 17) {
+          $sessionSlots[] = 3;
+        }
       }
       foreach ($days as $dayName) {
         if (!isset($dayMap[$dayName])) {
@@ -411,7 +420,8 @@ class MockBackend extends ActivityFinderBackendPluginBase {
    * Filters rows to those matching any of the selected day+time slot IDs.
    *
    * Slot IDs come from getDaysTimes fixture (e.g. 13 = Monday Evening).
-   * Slot index within day: 0=Anytime, 1=Morning(<12), 2=Afternoon(12-17), 3=Evening(>=17).
+   * Slot index within day: 0=Anytime, 1=Morning(<12), 2=Afternoon(12-17),
+   * 3=Evening(>=17).
    * Uses the same overlap logic as recomputeWeekdaysPartsOfDay().
    */
   protected function filterByDaysTimes(array $rows, string $csv): array {
@@ -428,10 +438,10 @@ class MockBackend extends ActivityFinderBackendPluginBase {
       }
     }
     return array_filter($rows, function ($row) use ($selected, $slotMap) {
-      $rowDays = array_filter(array_map('trim', explode(',', strtolower((string) ($row['days'] ?? '')))));
+      $rowDays  = array_filter(array_map('trim', explode(',', strtolower((string) ($row['days'] ?? '')))));
       $timesStr = (string) ($row['times'] ?? '');
-      $start = $this->parseStartHour($timesStr);
-      $end   = $this->parseEndHour($timesStr) ?? $start;
+      $start    = $this->parseStartHour($timesStr);
+      $end      = $this->parseEndHour($timesStr) ?? $start;
       foreach ($selected as $slotId) {
         if (!isset($slotMap[$slotId])) {
           continue;
@@ -502,7 +512,7 @@ class MockBackend extends ActivityFinderBackendPluginBase {
       }
       $groupCounts = [];
       foreach ($filtered as $row) {
-        $group = $groupMap[(string) ($row['program_id'] ?? '')] ?? null;
+        $group = $groupMap[(string) ($row['program_id'] ?? '')] ?? NULL;
         if ($group) {
           $groupCounts[$group] = ($groupCounts[$group] ?? 0) + 1;
         }

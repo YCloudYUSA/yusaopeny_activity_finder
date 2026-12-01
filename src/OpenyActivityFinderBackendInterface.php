@@ -160,9 +160,9 @@ interface OpenyActivityFinderBackendInterface {
   /**
    * Get backend-specific extras for the response 'externals' field (D10).
    *
-   * An open key-value map for values that do not fit the shared response schema
-   * (e.g. Daxko-only fields). Common consumers ignore it; bespoke consumers read
-   * it. Defaults to an empty array.
+   * An open key-value map for values that do not fit the shared response
+   * schema (e.g. Daxko-only fields). Common consumers ignore it; bespoke
+   * consumers read it. Defaults to an empty array.
    *
    * @param array $parameters
    *   GET parameters for the search.

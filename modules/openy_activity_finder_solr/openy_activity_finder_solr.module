@@ -5,6 +5,8 @@
  * Open Y Activity Finder Solr module.
  */
 
+use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\search_api\Entity\Index;
 use Drupal\field\FieldConfigInterface;
 
 /**
@@ -14,8 +16,8 @@ use Drupal\field\FieldConfigInterface;
  * until the tags field exists on the session content type.
  */
 function _openy_activity_finder_solr_add_category_tags_index_fields(): void {
-  $index = \Drupal\search_api\Entity\Index::load('default');
-  $tags_field_exists = \Drupal\field\Entity\FieldStorageConfig::loadByName('node', 'field_session_category_tags');
+  $index = Index::load('default');
+  $tags_field_exists = FieldStorageConfig::loadByName('node', 'field_session_category_tags');
   if (!$index || !$tags_field_exists) {
     return;
   }
