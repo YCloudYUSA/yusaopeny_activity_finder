@@ -66,6 +66,7 @@ activity_finder_4:
     theme:
       openy_af4_vue_app/dist/activity_finder_4.css: { minified: true }
   dependencies:
+    - core/drupal
     - openy_system/polyfill
     - openy_system/openy_system.ajax_spinner
     - openy_system/openy_system.modal
