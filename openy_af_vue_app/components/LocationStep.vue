@@ -278,7 +278,10 @@
       }
     },
     mounted: function () {
-      matchHeight('*[data-mh="openy-card__item-label"]');
+      this.stopMatchHeight = matchHeight('*[data-mh="openy-card__item-label"]');
+    },
+    beforeDestroy: function () {
+      this.stopMatchHeight();
     },
     updated: function () {
       this.initHomeBranch();

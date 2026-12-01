@@ -1,3 +1,21 @@
+// Selectors that are kept equal, with the number of components that asked for
+// each. One resize listener serves all of them and exists while there is one.
+const selectors = new Map();
+
+function updateAll() {
+  selectors.forEach(function (count, selector) {
+    update(selector);
+  });
+}
+
+function update(selector) {
+  const items = Array.from(document.querySelectorAll(selector));
+  items.forEach(function (item) {
+    item.style.height = '';
+  });
+  rowsOf(items).forEach(setRowHeight);
+}
+
 /**
  * Gives the elements of a selector equal heights per row.
  *
@@ -6,17 +24,28 @@
  *
  * @param {string} selector
  *   CSS selector of the elements.
+ *
+ * @return {function}
+ *   Call it when the component is destroyed: it ends the resizing for this
+ *   call and removes the window listener when no selector is left.
  */
 export default function matchHeight(selector) {
-  const update = function () {
-    const items = Array.from(document.querySelectorAll(selector));
-    items.forEach(function (item) {
-      item.style.height = '';
-    });
-    rowsOf(items).forEach(setRowHeight);
+  if (selectors.size === 0) {
+    window.addEventListener('resize', updateAll);
+  }
+  selectors.set(selector, (selectors.get(selector) || 0) + 1);
+  update(selector);
+  return function stop() {
+    const count = selectors.get(selector) - 1;
+    if (count > 0) {
+      selectors.set(selector, count);
+      return;
+    }
+    selectors.delete(selector);
+    if (selectors.size === 0) {
+      window.removeEventListener('resize', updateAll);
+    }
   };
-  update();
-  window.addEventListener('resize', update);
 }
 
 function rowsOf(items) {

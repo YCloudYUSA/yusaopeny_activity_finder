@@ -118,9 +118,12 @@
       }
     },
     mounted: function () {
-      matchHeight('*[data-mh="openy-card__item-label"]');
+      this.stopMatchHeight = matchHeight('*[data-mh="openy-card__item-label"]');
       // Get 1/0 from paragraph's field.
       this.showFilterOpen = 'OpenY' in window ? window.OpenY.field_pgf_af_show_filter_open[0]['value'] : 0;
+    },
+    beforeDestroy: function () {
+      this.stopMatchHeight();
     }
   }
 </script>
