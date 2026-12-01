@@ -15,3 +15,4 @@ dependencies:
   - plugin
 version: 4.0.2
 core_incompatible: false
+upgrade_tool_tracked: true
