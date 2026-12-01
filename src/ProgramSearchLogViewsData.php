@@ -15,15 +15,15 @@ class ProgramSearchLogViewsData extends EntityViewsData {
   public function getViewsData() {
     $data = parent::getViewsData();
     $data['program_search_log']['details_counter'] = [
-      'title' => t('Availability checks'),
-      'help' => t('How many times visitors clicked to check availability'),
+      'title' => $this->t('Availability checks'),
+      'help' => $this->t('How many times visitors clicked to check availability'),
       'field' => [
         'id' => 'program_search_log_details_counter',
       ],
     ];
     $data['program_search_log']['register_counter'] = [
-      'title' => t('Register click'),
-      'help' => t('How many times visitors hit Register'),
+      'title' => $this->t('Register click'),
+      'help' => $this->t('How many times visitors hit Register'),
       'field' => [
         'id' => 'program_search_log_register_counter',
       ],

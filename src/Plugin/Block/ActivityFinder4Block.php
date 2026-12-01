@@ -6,6 +6,7 @@ use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Config\ConfigFactory;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
@@ -46,6 +47,13 @@ class ActivityFinder4Block extends BlockBase implements ContainerFactoryPluginIn
   protected $backendManager;
 
   /**
+   * The module handler.
+   *
+   * @var \Drupal\Core\Extension\ModuleHandlerInterface
+   */
+  protected $moduleHandler;
+
+  /**
    * Constructs a Block object.
    *
    * @param array $configuration
@@ -60,17 +68,23 @@ class ActivityFinder4Block extends BlockBase implements ContainerFactoryPluginIn
    *   The entity type manager service.
    * @param \Drupal\openy_activity_finder\ActivityFinderBackendManager $backend_manager
    *   The Activity Finder backend plugin manager.
+   * @param \Drupal\Core\Extension\ModuleHandlerInterface $module_handler
+   *   The module handler.
    */
-  public function __construct(array $configuration,
-                              $plugin_id,
-                              $plugin_definition,
-                              ConfigFactory $config_factory,
-                              EntityTypeManagerInterface $entity_type_manager,
-                              ActivityFinderBackendManager $backend_manager) {
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    ConfigFactory $config_factory,
+    EntityTypeManagerInterface $entity_type_manager,
+    ActivityFinderBackendManager $backend_manager,
+    ModuleHandlerInterface $module_handler,
+  ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->configFactory = $config_factory;
     $this->entityTypeManager = $entity_type_manager;
     $this->backendManager = $backend_manager;
+    $this->moduleHandler = $module_handler;
   }
 
   /**
@@ -83,7 +97,8 @@ class ActivityFinder4Block extends BlockBase implements ContainerFactoryPluginIn
       $plugin_definition,
       $container->get('config.factory'),
       $container->get('entity_type.manager'),
-      $container->get('plugin.manager.activity_finder_backend')
+      $container->get('plugin.manager.activity_finder_backend'),
+      $container->get('module_handler')
     );
   }
 
@@ -212,7 +227,7 @@ class ActivityFinder4Block extends BlockBase implements ContainerFactoryPluginIn
     }
     $locations = array_values($locations);
 
-    \Drupal::moduleHandler()->alter('activity_finder_location_list', $locations);
+    $this->moduleHandler->alter('activity_finder_location_list', $locations);
     return [
       '#theme' => 'openy_activity_finder_4_block',
       '#backend_service' => $backend_service_id,
@@ -276,14 +291,17 @@ class ActivityFinder4Block extends BlockBase implements ContainerFactoryPluginIn
    * {@inheritdoc}
    */
   public function getCacheTags() {
-    return Cache::mergeTags(parent::getCacheTags(), [OpenyActivityFinderBackendInterface::CACHE_TAG, 'taxonomy_term_list:category_tags']);
+    return Cache::mergeTags(parent::getCacheTags(), [
+      OpenyActivityFinderBackendInterface::CACHE_TAG,
+      'taxonomy_term_list:category_tags',
+    ]);
   }
 
   /**
    * {@inheritdoc}
    */
   public function blockForm($form, FormStateInterface $form_state) {
-    [$activity_finder_settings, $backend_service_id, $backend] = $this->getBackend();
+    [$activity_finder_settings, $backend_service_id] = $this->getBackend();
     $conf = $this->getConfiguration();
 
     $stored_backend = is_array($conf['backend_plugin'] ?? '') ? (string) reset($conf['backend_plugin']) : (string) ($conf['backend_plugin'] ?? '');
@@ -295,7 +313,8 @@ class ActivityFinder4Block extends BlockBase implements ContainerFactoryPluginIn
       '#default_value' => $stored_backend,
     ];
 
-    // Store Daxko limit fields separately since they're strings and not references.
+    // Store Daxko limit fields separately since they're strings and not
+    // references.
     if ($backend_service_id == 'openy_daxko2.openy_activity_finder_backend') {
       $form['limit_by_category_daxko'] = [
         '#type' => 'textfield',
@@ -324,7 +343,7 @@ class ActivityFinder4Block extends BlockBase implements ContainerFactoryPluginIn
         '#type' => 'entity_autocomplete',
         '#description' => $this->t(
           'Separate multiple values by comma. Search for title from %types types.',
-          ['%types' => join(', ', $location_types)]
+          ['%types' => implode(', ', $location_types)]
         ),
         '#target_type' => 'node',
         '#tags' => TRUE,
@@ -345,7 +364,7 @@ class ActivityFinder4Block extends BlockBase implements ContainerFactoryPluginIn
           should choose <em>either</em> Exclude <em>or</em> Limit, not both."
         ),
         // Open if any of the containing fields are filled.
-        '#open' => ( $conf['limit_by_location'] ||
+        '#open' => ($conf['limit_by_location'] ||
           $conf['exclude_by_location'] ||
           $conf['limit_by_category'] ||
           $conf['exclude_by_category'] ||
@@ -551,7 +570,8 @@ class ActivityFinder4Block extends BlockBase implements ContainerFactoryPluginIn
     $this->configuration['category_filter_mode'] = $mode;
     $this->configuration['show_category_tags_step'] = (int) ($mode === 'category_tag');
     $this->configuration['show_activity_step'] = (int) ($mode === 'activity');
-    // Clear fields that belong to the inactive mode so they don't affect results.
+    // Clear fields that belong to the inactive mode so they don't affect
+    // results.
     if ($mode === 'activity') {
       $this->configuration['limit_by_category_tag'] = [];
       $this->configuration['exclude_by_category_tag'] = [];
@@ -564,7 +584,10 @@ class ActivityFinder4Block extends BlockBase implements ContainerFactoryPluginIn
   }
 
   /**
+   * Gets the Activity Finder settings and the global backend id.
+   *
    * @return array
+   *   The settings config object and the backend service id.
    */
   public function getBackend(): array {
     $activity_finder_settings = $this->configFactory->get('openy_activity_finder.settings');
@@ -576,10 +599,11 @@ class ActivityFinder4Block extends BlockBase implements ContainerFactoryPluginIn
    * Returns this block's selected backend plugin id, wrapped in an array.
    *
    * A block runs a single backend. With no per-block choice it inherits the
-   * global default (openy_activity_finder.settings:backend). The id is validated
-   * against the registered plugins; an unregistered id is dropped (never
-   * silently swapped). Returned as a list of at most one for the aggregator
-   * (multi-backend is an experimental follow-up — see W0b DECISIONS D11).
+   * global default (openy_activity_finder.settings:backend). The id is
+   * validated against the registered plugins; an unregistered id is dropped
+   * (never silently swapped). Returned as a list of at most one for the
+   * aggregator (multi-backend is an experimental follow-up — see W0b
+   * DECISIONS D11).
    *
    * @return string[]
    *   The registered backend plugin id, as a 0- or 1-element list.

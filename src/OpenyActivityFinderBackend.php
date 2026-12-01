@@ -194,11 +194,26 @@ abstract class OpenyActivityFinderBackend {
    * {@inheritdoc}
    */
   public function getStartMonths() {
+    // Literal strings, so the translation tools find them.
+    $labels = [
+      1 => $this->t('January'),
+      2 => $this->t('February'),
+      3 => $this->t('March'),
+      4 => $this->t('April'),
+      5 => $this->t('May'),
+      6 => $this->t('June'),
+      7 => $this->t('July'),
+      8 => $this->t('August'),
+      9 => $this->t('September'),
+      10 => $this->t('October'),
+      11 => $this->t('November'),
+      12 => $this->t('December'),
+    ];
     $months = [];
 
-    for ($month = 1; $month <= 12; $month++) {
+    foreach ($labels as $month => $label) {
       $months[] = [
-        'label' => $this->t(date('F', mktime(0, 0, 0, $month, 1))),
+        'label' => $label,
         'value' => (string) $month,
       ];
     }
