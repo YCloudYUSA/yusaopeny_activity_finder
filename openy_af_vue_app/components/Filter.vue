@@ -33,6 +33,7 @@
 </template>
 
 <script>
+  import matchHeight from '../js/match_height.js'
   // We expect structure of Options:
   // {
   //  "Swimming": {
@@ -117,9 +118,7 @@
       }
     },
     mounted: function () {
-      jQuery(function() {
-        jQuery('*[data-mh="openy-card__item-label"]').matchHeight();
-      });
+      matchHeight('*[data-mh="openy-card__item-label"]');
       // Get 1/0 from paragraph's field.
       this.showFilterOpen = 'OpenY' in window ? window.OpenY.field_pgf_af_show_filter_open[0]['value'] : 0;
     }

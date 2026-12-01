@@ -282,14 +282,18 @@
         }
 
         component.loading = true;
-        jQuery.getJSON(url, function(data) {
+        fetch(url).then(function(response) {
+          if (!response.ok) {
+            throw new Error(response.status + ' ' + response.statusText);
+          }
+          return response.json();
+        }).then(function(data) {
           if (typeof params['locations'] !== 'undefined' && component.homeBranchId) {
             component.countHomeBranch = data.count;
           }
           else {
             component.table = data;
           }
-        }).done(function() {
           if (typeof params['locations'] !== 'undefined' && component.homeBranchId) {
             component.homeBranchLoading = false;
           }

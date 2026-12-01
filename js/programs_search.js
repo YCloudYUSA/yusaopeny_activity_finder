@@ -1,8 +1,31 @@
-(function ($) {
+(function (Drupal, once) {
   Vue.config.devtools = true;
 
-  if (!$('.schedule-dashboard__wrapper').length) {
+  if (!document.querySelector('.schedule-dashboard__wrapper')) {
     return;
+  }
+
+  /**
+   * Fetches JSON; a failed request rejects, so the chained callbacks do not run.
+   */
+  function getJson(url) {
+    return fetch(url).then(function (response) {
+      if (!response.ok) {
+        throw new Error(response.status + ' ' + response.statusText);
+      }
+      return response.json();
+    });
+  }
+
+  /**
+   * Scrolls smoothly to the top of the search wrapper.
+   */
+  function scrollToWrapper() {
+    const wrapper = document.querySelector('.schedule-dashboard__wrapper');
+    window.scrollTo({
+      top: wrapper.getBoundingClientRect().top + window.scrollY - 200,
+      behavior: 'smooth'
+    });
   }
 
   var router = new VueRouter({
@@ -581,17 +604,35 @@
         addtocalendar.load();
       }
       // Fix accessibility features, make atc calendar accessible by keyboard and screen readers.
-      $(".atcb-link").each(function () {
-        $(this).addClass('btn btn-lg btn-primary');
-        $(this).parent().find('ul').find('.atcb-item-link').attr("tabindex", 0);
-        $(this).attr("tabindex", 0).attr("href", '#').on('click', function (e) {
+      // The handler is bound once per link: jQuery bound it again on every update.
+      once('openy-atcb-link', '.atcb-link').forEach(function (link) {
+        link.classList.add('btn', 'btn-lg', 'btn-primary');
+        link.parentElement.querySelectorAll('ul .atcb-item-link').forEach(function (item) {
+          item.setAttribute('tabindex', 0);
+        });
+        link.setAttribute('tabindex', 0);
+        link.setAttribute('href', '#');
+        link.addEventListener('click', function (e) {
           e.preventDefault();
-          if (!$(this).hasClass('open')) {
-            $(".atcb-link").removeClass('open').parent().find('ul').removeClass('active').css('visibility', 'hidden !important');
-            $(this).addClass('open').parent().find('ul').addClass('active').css('visibility', 'visible !important').find('.atcb-item-link:eq(0)').focus();
+          const isOpen = link.classList.contains('open');
+          document.querySelectorAll('.atcb-link').forEach(function (other) {
+            other.classList.remove('open');
+            const list = other.parentElement.querySelector('ul');
+            if (list) {
+              list.classList.remove('active');
+            }
+          });
+          if (isOpen) {
+            return;
           }
-          else {
-            $(this).removeClass('open').parent().find('ul').removeClass('active').css('visibility', 'hidden !important');
+          link.classList.add('open');
+          const list = link.parentElement.querySelector('ul');
+          if (list) {
+            list.classList.add('active');
+            const first = list.querySelector('.atcb-item-link');
+            if (first) {
+              first.focus();
+            }
           }
         });
       });
@@ -687,7 +728,7 @@
 
         this.loading = true;
 
-        $.getJSON(url, function(data) {
+        getJson(url).then(function(data) {
           component.table = data.table;
           component.facets = data.facets;
           component.expanderSectionsConfig = data.expanderSectionsConfig;
@@ -709,7 +750,6 @@
             no_results: component.no_results,
             sort: component.sort,
           }});
-        }).done(function() {
           component.loading = false;
         });
         window.scrollTo(0,0);
@@ -793,7 +833,7 @@
         }
 
         component.moreInfoPopupLoading = true;
-        $.getJSON(url, function(data) {
+        getJson(url).then(function(data) {
           component.moreInfoPopupLoading = false;
 
           component.table[index].price = data.price;
@@ -866,19 +906,19 @@
         this.current_page--;
         this.table = [];
         this.runAjaxRequest(false);
-        $('html, body').animate( { scrollTop: $('.schedule-dashboard__wrapper').offset().top - 200 }, 500 );
+        scrollToWrapper();
       },
       loadNextPage: function() {
         this.current_page++;
         this.table = [];
         this.runAjaxRequest(false);
-        $('html, body').animate( { scrollTop: $('.schedule-dashboard__wrapper').offset().top - 200 }, 500 );
+        scrollToWrapper();
       },
       loadPageNumber: function(number) {
         this.current_page = number;
         this.table = [];
         this.runAjaxRequest(false);
-        $('html, body').animate( { scrollTop: $('.schedule-dashboard__wrapper').offset().top - 200 }, 500 );
+        scrollToWrapper();
       },
       totalGroupCounter: function() {
         // Returns count of all applied filters.
@@ -896,15 +936,22 @@
         'locationGroup'
       ];
       groups.map(function(group) {
-        $('#' + group).on('hide.bs.collapse', function () {
-          $("h3." + group + " > i").removeClass('minus').removeClass('fa-minus').addClass('fa-plus').addClass('plus');
-        });
-
-        $('#' + group).on('show.bs.collapse', function () {
-          $("h3." + group + " > i").removeClass('plus').removeClass('fa-plus').addClass('fa-minus').addClass('minus');
+        // Bootstrap 4 fires its collapse events as library events, not DOM
+        // events, so a native listener cannot hear them; it sets aria-expanded
+        // on the toggle as the transition starts, so the icon follows that.
+        once('openy-groups-collapse', 'h3.' + group, context).forEach(function (toggle) {
+          new MutationObserver(function () {
+            const expanded = toggle.getAttribute('aria-expanded') === 'true';
+            const icon = toggle.querySelector(':scope > i');
+            if (!icon) {
+              return;
+            }
+            icon.classList.remove('plus', 'minus', 'fa-plus', 'fa-minus');
+            icon.classList.add(expanded ? 'fa-minus' : 'fa-plus', expanded ? 'minus' : 'plus');
+          }).observe(toggle, {attributes: true, attributeFilter: ['aria-expanded']});
         });
       });
     }
   }
 
-})(jQuery);
+})(Drupal, once);
