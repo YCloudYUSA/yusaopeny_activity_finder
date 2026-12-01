@@ -93,6 +93,7 @@
 <script>
   import Spinner from '../components/Spinner.vue'
   import MainFilter from '../components/Filter.vue'
+  import matchHeight from '../js/match_height.js'
 
   export default {
     data () {
@@ -203,6 +204,27 @@
         }
         return this.locationCounters[locationId];
       },
+      moveHomeBranchFirst: function(input) {
+        const card = input.closest('.openy-card__item');
+        const wrapper = card && card.closest('.openy-card__wrapper');
+        if (!wrapper) {
+          return;
+        }
+        card.classList.add('selected');
+        const first = Array.from(document.querySelectorAll('.openy-card__wrapper')).find(function (item) {
+          return item !== wrapper;
+        });
+        if (first) {
+          first.parentNode.insertBefore(wrapper, first);
+        }
+        const collapse = wrapper.closest('.collapse');
+        if (collapse) {
+          collapse.classList.add('in');
+          if (collapse.previousElementSibling) {
+            collapse.previousElementSibling.classList.remove('collapsed');
+          }
+        }
+      },
       initHomeBranch: function() {
         if (!this.$parent.homeBranchId) {
           return;
@@ -210,16 +232,16 @@
         if (this.executedHomeBranch) {
           return;
         }
-        if (jQuery('input[value="' + this.$parent.homeBranchId + '"]').length === 0) {
+        const input = document.querySelector('input[value="' + this.$parent.homeBranchId + '"]');
+        if (!input) {
           return;
         }
         this.executedHomeBranch = true;
-        var locationId = this.$parent.homeBranchId,
-            el = jQuery('input[value="' + locationId + '"]');
-        if (el.parent().find('.fa-home').length === 0) {
-          el.parent()
-            .find('span')
-            .prepend('<i class="fa fa-home"></i>');
+        var locationId = this.$parent.homeBranchId;
+        if (!input.parentElement.querySelector('.fa-home')) {
+          input.parentElement.querySelectorAll('span').forEach(function (span) {
+            span.insertAdjacentHTML('afterbegin', '<i class="fa fa-home"></i>');
+          });
         }
         // Check if home branch has some results.
         if (typeof this.locationCounters[locationId] != 'undefined' && this.locationCounters[locationId] == 0) {
@@ -242,15 +264,7 @@
             if (!exist) {
               this.$set(this.$parent.checkedLocations, this.$parent.checkedLocations.length, locationId);
             }
-            el.parents('.openy-card__item')
-              .addClass('selected')
-              .parents('.openy-card__wrapper')
-              .detach()
-              .insertBefore(".openy-card__wrapper:eq(0)")
-              .parents('.collapse')
-              .addClass('in')
-              .prev()
-              .removeClass('collapsed');
+            this.moveHomeBranchFirst(input);
           }
         }
       }
@@ -264,9 +278,10 @@
       }
     },
     mounted: function () {
-      jQuery(function() {
-        jQuery('*[data-mh="openy-card__item-label"]').matchHeight();
-      });
+      this.stopMatchHeight = matchHeight('*[data-mh="openy-card__item-label"]');
+    },
+    beforeDestroy: function () {
+      this.stopMatchHeight();
     },
     updated: function () {
       this.initHomeBranch();

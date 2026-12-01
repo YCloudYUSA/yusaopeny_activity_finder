@@ -5,7 +5,7 @@
     "license": "GPL-2.0+",
     "minimum-stability": "dev",
     "require": {
-        "open-y-subprojects/openy_custom": "^3.2.0 || ^4.0",
+        "open-y-subprojects/openy_custom": "^3.2.0 || ^4.0 || ^5.0",
         "drupal/openy_node_session": "^2.4"
     },
     "replace": {
