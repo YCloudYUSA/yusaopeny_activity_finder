@@ -8,8 +8,8 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\path_alias\AliasManagerInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
-use Drupal\openy_activity_finder\ActivityFinderBackendManager;
 use Drupal\openy_activity_finder\OpenyActivityFinderBackendInterface;
+use Drupal\node\Entity\Node;
 use Drupal\node\NodeInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -54,13 +54,6 @@ class ActivityFinderBlock extends BlockBase implements ContainerFactoryPluginInt
   protected $routeMatch;
 
   /**
-   * The Activity Finder backend plugin manager.
-   *
-   * @var \Drupal\openy_activity_finder\ActivityFinderBackendManager
-   */
-  protected $backendManager;
-
-  /**
    * {@inheritdoc}
    */
   public function __construct(
@@ -70,15 +63,13 @@ class ActivityFinderBlock extends BlockBase implements ContainerFactoryPluginInt
     ConfigFactoryInterface $config_factory,
     EntityTypeManagerInterface $entity_type_manager,
     AliasManagerInterface $alias_manager,
-    RouteMatchInterface $route_match,
-    ActivityFinderBackendManager $backend_manager,
+    RouteMatchInterface $route_match
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->configFactory = $config_factory;
     $this->entityTypeManager = $entity_type_manager;
     $this->aliasManager = $alias_manager;
     $this->routeMatch = $route_match;
-    $this->backendManager = $backend_manager;
   }
 
   /**
@@ -92,8 +83,7 @@ class ActivityFinderBlock extends BlockBase implements ContainerFactoryPluginInt
       $container->get('config.factory'),
       $container->get('entity_type.manager'),
       $container->get('path_alias.manager'),
-      $container->get('current_route_match'),
-      $container->get('plugin.manager.activity_finder_backend')
+      $container->get('current_route_match')
     );
   }
 
@@ -103,7 +93,7 @@ class ActivityFinderBlock extends BlockBase implements ContainerFactoryPluginInt
   public function build() {
     $config = $this->configFactory->get('openy_activity_finder.settings');
     $backend_service_id = $config->get('backend');
-    $backend = $this->backendManager->createInstance($backend_service_id);
+    $backend = \Drupal::service('plugin.manager.activity_finder_backend')->createInstance($backend_service_id);
     $node = $this->routeMatch->getParameter('node');
     $alias = '';
     if ($node instanceof NodeInterface) {
@@ -114,14 +104,13 @@ class ActivityFinderBlock extends BlockBase implements ContainerFactoryPluginInt
     if ($backend_service_id == 'daxko') {
       $openy_daxko2_config = $this->configFactory->get('openy_daxko2.settings');
       if (!empty($openy_daxko2_config->get('locations'))) {
-        $node_storage = $this->entityTypeManager->getStorage('node');
-        $nids = $node_storage->getQuery()
+        $nids = $this->entityTypeManager->getStorage('node')->getQuery()
           ->condition('type', ['branch', 'camp', 'facility'], 'IN')
           ->condition('status', 1)
           ->sort('title', 'ASC')
           ->accessCheck(FALSE)
           ->execute();
-        $locations = $node_storage->loadMultiple($nids);
+        $locations = Node::loadMultiple($nids);
         $config_rows = explode("\n", $openy_daxko2_config->get('locations'));
         foreach ($config_rows as $row) {
           $line = explode(', ', $row);

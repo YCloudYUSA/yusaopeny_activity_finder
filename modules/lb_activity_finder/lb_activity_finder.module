@@ -51,7 +51,7 @@ function lb_activity_finder_form_alter(&$form, FormStateInterface $form_state) {
       $form['settings']['label']['#access'] = FALSE;
       $form['settings']['label_display']['#access'] = FALSE;
       if (isset($form['settings']['block_form'])) {
-        $form['settings']['block_form']['#process'][] = '_lb_activity_finder_inline_block_process';
+        $form['settings']['block_form']['#process'][] = '_inline_block_process';
       }
     }
   }
@@ -68,9 +68,9 @@ function lb_activity_finder_form_alter(&$form, FormStateInterface $form_state) {
  * @return array
  *   Processed element.
  */
-function _lb_activity_finder_inline_block_process(array $element, FormStateInterface $form_state) {
+function _inline_block_process(array $element, FormStateInterface $form_state) {
   if (isset($element['field_block'])) {
-    $element['field_block']['widget']['#after_build'][] = '_lb_activity_finder_select_block_field_after_build';
+    $element['field_block']['widget']['#after_build'][] = '_select_block_field_after_build';
   }
   return $element;
 }
@@ -86,7 +86,7 @@ function _lb_activity_finder_inline_block_process(array $element, FormStateInter
  * @return array
  *   Processed element.
  */
-function _lb_activity_finder_select_block_field_after_build($element, FormStateInterface $form_state) {
+function _select_block_field_after_build($element, FormStateInterface $form_state) {
   if (isset($element[0]['plugin_selector']['container'])) {
     // Hide the select block field.
     $element[0]['plugin_selector']['container']['select']['container']['#attributes']['class'][] = 'hidden';

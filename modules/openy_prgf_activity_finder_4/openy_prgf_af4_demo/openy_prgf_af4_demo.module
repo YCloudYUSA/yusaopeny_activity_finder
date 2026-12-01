@@ -68,7 +68,7 @@ function openy_prgf_af4_demo_install() {
 
         // Update to correct plugin_id based on data array.
         foreach ($broken_paragraphs as $paragraph) {
-          $data = unserialize($paragraph->{$config_field}, ['allowed_classes' => FALSE]);
+          $data = unserialize($paragraph->{$config_field});
 
           if ($paragraph->bundle == 'activity_finder_v4') {
             $data['id'] = 'activity_finder_v4_block';

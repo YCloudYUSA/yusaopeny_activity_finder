@@ -51,11 +51,10 @@ class DateOfDay extends ProcessorPluginBase implements ContainerFactoryPluginInt
    * @param \Drupal\Core\Config\ConfigFactory $config_factory
    *   The Config Factory.
    */
-  public function __construct(
-    array $configuration,
+  public function __construct(array $configuration,
     $plugin_id,
     $plugin_definition,
-    ConfigFactory $config_factory,
+    ConfigFactory $config_factory
   ) {
     $this->configFactory = $config_factory;
     parent::__construct($configuration, $plugin_id, $plugin_definition);
@@ -155,13 +154,11 @@ class DateOfDay extends ProcessorPluginBase implements ContainerFactoryPluginInt
    * Get the system timezone from the site config.
    *
    * @return \DateTimeZone
-   *   The timezone of the site.
-   *
    * @throws \Exception
    */
   private function getSystemTimezone(): \DateTimeZone {
-    return new \DateTimeZone($this->configFactory->get('system.date')
-      ->get('timezone')['default']);
+    return
+      new \DateTimeZone($this->configFactory->get('system.date')
+        ->get('timezone')['default']);
   }
-
 }

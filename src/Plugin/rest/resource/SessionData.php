@@ -15,9 +15,9 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * Provides Session Data resource.
  *
  * Refreshes saved items: given item ids and the block's backend(s), returns the
- * current rows. Backend-agnostic — items are fetched via getResults() with an
- * id filter through the aggregator, so each of the block's backends returns
- * only the items it owns (rows carry a 'backend' provenance field).
+ * current rows. Backend-agnostic — items are fetched via getResults() with an id
+ * filter through the aggregator, so each of the block's backends returns only
+ * the items it owns (rows carry a 'backend' provenance field).
  *
  * @RestResource(
  *   id = "openy_activity_finder_session_data",
@@ -61,7 +61,7 @@ class SessionData extends ResourceBase {
     LoggerInterface $logger,
     RequestStack $request_stack,
     ActivityFinderBackendAggregator $aggregator,
-    ActivityFinderBackendManager $backend_manager,
+    ActivityFinderBackendManager $backend_manager
   ) {
     parent::__construct($configuration,
       $plugin_id,
@@ -81,7 +81,7 @@ class SessionData extends ResourceBase {
     ContainerInterface $container,
     array $configuration,
     $plugin_id,
-    $plugin_definition,
+    $plugin_definition
   ) {
     return new static(
       $configuration,

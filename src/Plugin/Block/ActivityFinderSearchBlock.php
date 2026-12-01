@@ -4,11 +4,7 @@ namespace Drupal\openy_activity_finder\Plugin\Block;
 
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Cache\Cache;
-use Drupal\Core\Config\ConfigFactoryInterface;
-use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
-use Drupal\openy_activity_finder\ActivityFinderBackendManager;
 use Drupal\openy_activity_finder\OpenyActivityFinderBackendInterface;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides a 'PEF Programs' block.
@@ -19,57 +15,15 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   category = @Translation("Paragraph Blocks")
  * )
  */
-class ActivityFinderSearchBlock extends BlockBase implements ContainerFactoryPluginInterface {
-
-  /**
-   * The configuration factory.
-   *
-   * @var \Drupal\Core\Config\ConfigFactoryInterface
-   */
-  protected $configFactory;
-
-  /**
-   * The Activity Finder backend plugin manager.
-   *
-   * @var \Drupal\openy_activity_finder\ActivityFinderBackendManager
-   */
-  protected $backendManager;
-
-  /**
-   * {@inheritdoc}
-   */
-  public function __construct(
-    array $configuration,
-    $plugin_id,
-    $plugin_definition,
-    ConfigFactoryInterface $config_factory,
-    ActivityFinderBackendManager $backend_manager,
-  ) {
-    parent::__construct($configuration, $plugin_id, $plugin_definition);
-    $this->configFactory = $config_factory;
-    $this->backendManager = $backend_manager;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
-    return new static(
-      $configuration,
-      $plugin_id,
-      $plugin_definition,
-      $container->get('config.factory'),
-      $container->get('plugin.manager.activity_finder_backend')
-    );
-  }
+class ActivityFinderSearchBlock extends BlockBase {
 
   /**
    * {@inheritdoc}
    */
   public function build() {
-    $config = $this->configFactory->get('openy_activity_finder.settings');
+    $config = \Drupal::service('config.factory')->get('openy_activity_finder.settings');
     $backend_service_id = $config->get('backend');
-    $backend = $this->backendManager->createInstance($backend_service_id);
+    $backend = \Drupal::service('plugin.manager.activity_finder_backend')->createInstance($backend_service_id);
 
     return [
       '#theme' => 'openy_activity_finder_program_search_page',

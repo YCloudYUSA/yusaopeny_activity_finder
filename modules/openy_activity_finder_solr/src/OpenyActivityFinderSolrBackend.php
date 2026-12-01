@@ -89,8 +89,6 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
   /**
    * Creates a new RepeatController.
    *
-   * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
-   *   The config factory.
    * @param \Drupal\Core\Cache\CacheBackendInterface $cache
    *   Cache default.
    * @param \Drupal\Core\Database\Connection $database
@@ -127,7 +125,7 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
     }
     catch (\Exception $e) {
       $this->loggerChannel->error($e->getMessage());
-      return ['error' => $this->t('Activity Finder is not available now.')];
+      return ['error' => t('Activity Finder is not available now.')];
     }
 
     // Get results count.
@@ -169,7 +167,6 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
 
   /**
    * {@inheritdoc}
-   *
    * @throws \Exception
    */
   public function doSearchRequest($parameters) {
@@ -263,8 +260,8 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
       foreach ($categories_nids as $nid) {
         $categories[] = !empty($category_program_info[$nid]['title']) ? $nid : '';
 
-        // Subcategories with the same title could belong to different
-        // categories. Additional category filter is essential.
+        // Subcategories with the same title could belong to different categories.
+        // Additional category filter is essential.
         if (!empty($category_program_info[$nid]['program']['title'])) {
           $program_types[] = $category_program_info[$nid]['program']['title'];
         }
@@ -351,7 +348,7 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
     }
 
     // Select locations based on filters.
-    $locations = NULL;
+    $locations = null;
     $locations_info = $this->getLocationsInfo();
 
     // Collect the allowed set: limitloc param + config limitloc.
@@ -368,8 +365,7 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
       $selected_nids = explode(',', rawurldecode($parameters['locations']));
     }
 
-    // User selection intersected with allowed set; no selection = use allowed
-    // set.
+    // User selection intersected with allowed set; no selection = use allowed set.
     if ($selected_nids) {
       // A selection outside the limit is ignored: an empty list would make
       // the code below show every location.
@@ -414,8 +410,7 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
       $offset = self::TOTAL_RESULTS_PER_PAGE * $parameters['page'] - self::TOTAL_RESULTS_PER_PAGE;
       $query->range($offset, self::TOTAL_RESULTS_PER_PAGE);
     }
-    // Set up default sort as relevance and expose if manual sort has been
-    // provided.
+    // Set up default sort as relevance and expose if manual sort has been provided.
     // $query->sort('search_api_relevance', 'DESC');.
     if (empty($parameters['sort'])) {
       $query->sort('title', 'ASC');
@@ -433,7 +428,7 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
       $query->setOption('search_api_facets', $filters);
     }
     else {
-      $this->loggerChannel->info($this->t("Search server doesn't support facets (filters)."));
+      $this->loggerChannel->info(t('Search server doesn\'t support facets (filters). '));
     }
     $query->addTag('af_search');
     $results = $query->execute();
@@ -511,7 +506,7 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
 
       $availability_note = '';
       if ($availability_status == 'closed') {
-        $availability_note = $this->t('Registration closed')->__toString();
+        $availability_note = t('Registration closed')->__toString();
       }
 
       $class = $entity->field_session_class->entity;
@@ -547,7 +542,7 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
         $price[] = '$' . $mbr_price . ' (Member Only)';
       }
       elseif ($mbr_price == "0.00") {
-        $price[] = 'Fee $' . $nmbr_price;
+        $price[] = 'Fee ' . '$' . $nmbr_price;
       }
 
       $activity_type = '';
@@ -586,13 +581,9 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
           ['query' => ['url' => $entity->field_session_reg_link->uri]])
           ->toString(TRUE)->getGeneratedUrl(),
         'description' => html_entity_decode(strip_tags($this->summarize($entity->field_session_description->value ?? '', $entity->field_session_description->format) ?? '')),
-        'ages' => $this->convertData([
-          $entity->field_session_min_age->value,
-          $entity->field_session_max_age->value ?? '0',
-        ]),
+        'ages' => $this->convertData([$entity->field_session_min_age->value, $entity->field_session_max_age->value ?? '0']),
         'gender' => !empty($entity->field_session_gender->value) ? $entity->field_session_gender->value : '',
-        // We keep empty variables in order to have the same structure with
-        // other backends (e.g. Daxko) for avoiding unexpected errors.
+        // We keep empty variables in order to have the same structure with other backends (e.g. Daxko) for avoiding unexpected errors.
         'program_id' => $sub_category->id(),
         'offering_id' => '',
         'info' => [],
@@ -656,7 +647,7 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
           }
         }
         if ($f == 'field_activity_category') {
-          foreach ($category_program_info as $info) {
+          foreach ($category_program_info as $nid => $info) {
             $facets_m[$f][$i]['id'] = (int) $facets_m[$f][$i]['filter'];
           }
         }
@@ -915,7 +906,7 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
   }
 
   /**
-   * Gets the titles of the top level categories.
+   *
    */
   public function getCategoriesTopLevel() {
     $categories = [];
@@ -932,7 +923,7 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
   }
 
   /**
-   * Gets the categories.
+   *
    */
   public function getCategories() {
     $categories = [];
@@ -999,7 +990,7 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
    */
   public function getLocations() {
     // Array with predefined keys for sorting in application location filters.
-    // $locations = ['branch' => [], 'camp' => [], 'facility' => [], ...];.
+    // $locations = ['branch' => [], 'camp' => [], 'facility' => [], ...];
     $location_types = $this->config->get('location_types') ?? self::DEFAULT_LOCATION_TYPES;
     $locations = array_map(fn($value): array => [], array_filter($location_types));
 
@@ -1050,21 +1041,21 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
   }
 
   /**
-   * Gets the sort options of the results.
+   *
    */
   public function getSortOptions() {
     return [
-      'title__ASC' => $this->t('Sort by Title (A-Z)'),
-      'title__DESC' => $this->t('Sort by Title (Z-A)'),
-      'field_session_location__ASC' => $this->t('Sort by Location (A-Z)'),
-      'field_session_location__DESC' => $this->t('Sort by Location (Z-A)'),
-      'class_title__ASC' => $this->t('Sort by Activity (A-Z)'),
-      'class_title__DESC' => $this->t('Sort by Activity (Z-A)'),
-      'af_time_of_day__ACS' => $this->t('Sort by Start time (A-Z)'),
-      'af_time_of_day__DESC' => $this->t('Sort by Start time (Z-A)'),
-      'af_date_of_day__ACS' => $this->t('Sort by Nearest Date (A-Z)'),
-      'af_date_of_day__DESC' => $this->t('Sort by Furthest Date (Z-A)'),
-      $this->getRelevanceSort() => $this->t('Sort by Relevance'),
+      'title__ASC' => t('Sort by Title (A-Z)'),
+      'title__DESC' => t('Sort by Title (Z-A)'),
+      'field_session_location__ASC' => t('Sort by Location (A-Z)'),
+      'field_session_location__DESC' => t('Sort by Location (Z-A)'),
+      'class_title__ASC' => t('Sort by Activity (A-Z)'),
+      'class_title__DESC' => t('Sort by Activity (Z-A)'),
+      'af_time_of_day__ACS' => t('Sort by Start time (A-Z)'),
+      'af_time_of_day__DESC' => t('Sort by Start time (Z-A)'),
+      'af_date_of_day__ACS' => t('Sort by Nearest Date (A-Z)'),
+      'af_date_of_day__DESC' => t('Sort by Furthest Date (Z-A)'),
+      $this->getRelevanceSort() => t('Sort by Relevance'),
     ];
   }
 
@@ -1095,11 +1086,11 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
           $ages_y[$i] = number_format($ages[$i] / 12, 0, '.', '');
         }
         if (isset($ages[$i + 1]) && $ages[$i + 1] == 0) {
-          $ages_y[$i] .= $this->t('+ years');
+          $ages_y[$i] .= t('+ years');
         }
         if (isset($ages[$i + 1]) && $ages[$i + 1] > 18 || !isset($ages[$i + 1])) {
           if ($i % 2 || (!$ages[$i + 1]) && !($i % 2)) {
-            $ages_y[$i] .= ' ' . $this->t('years');
+            $ages_y[$i] .= t(' years');
           }
         }
       }
@@ -1127,12 +1118,9 @@ class OpenyActivityFinderSolrBackend extends OpenyActivityFinderBackend {
    * @param string $dayName
    *   eg 'Mon', 'Tue' etc.
    * @param \DateTimeInterface $start
-   *   The start of the period.
    * @param \DateTimeInterface $end
-   *   The end of the period.
    *
    * @return int
-   *   The number of such days in the period.
    *
    * @throws \Exception
    */

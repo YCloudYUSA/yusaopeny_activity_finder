@@ -46,12 +46,10 @@ class WeekdaysPartsOfDay extends ProcessorPluginBase implements ContainerFactory
    * @param \Drupal\Core\Config\ConfigFactory $config_factory
    *   The Config Factory.
    */
-  public function __construct(
-    array $configuration,
-    $plugin_id,
-    $plugin_definition,
-    ConfigFactory $config_factory,
-  ) {
+  public function __construct(array $configuration,
+                              $plugin_id,
+                              $plugin_definition,
+                              ConfigFactory $config_factory) {
     $this->configFactory = $config_factory;
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }

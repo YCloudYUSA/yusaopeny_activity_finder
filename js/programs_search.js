@@ -1,5 +1,3 @@
-/* eslint-disable eqeqeq -- ids, ages and counts arrive as numbers or strings and are compared across both; strict equality would change which filters match. */
-/* global VueRouter -- loaded from the vue-router library before this script. */
 (function (Drupal, once) {
   Vue.config.devtools = true;
 
@@ -30,7 +28,7 @@
     });
   }
 
-  const router = new VueRouter({
+  var router = new VueRouter({
     mode: 'history',
     routes: []
   });
@@ -57,13 +55,13 @@
           return +item;
         });
       }
-      for (const i in this.checkboxes) {
-        const checkbox = this.checkboxes[i];
-        if (typeof checkbox === 'object') {
+      for (var i in this.checkboxes) {
+        checkbox = this.checkboxes[i];
+        if (typeof checkbox == 'object') {
           this.dependencies[checkbox.label] = [];
-          for (const k in checkbox.value) {
-            const item = checkbox.value[k];
-            const value = isNaN(item.value) ? item.value : +item.value;
+          for (var k in checkbox.value) {
+            var item = checkbox.value[k];
+            var value = isNaN(item.value) ? item.value : +item.value;
             this.dependencies[checkbox.label].push(value);
           }
         }
@@ -72,8 +70,8 @@
     watch: {
       checked: function(values) {
         // Some of the values could be empty. Clean them up.
-        const cleanValues = [];
-        for (const key in values) {
+        var cleanValues = [];
+        for (key in values) {
           if (values[key] != '') {
             cleanValues.push(values[key]);
           }
@@ -101,24 +99,24 @@
         return data.label;
       },
       collapseGroup: function(checkbox) {
-        const label = this.getLabel(checkbox);
-        return typeof this.expanded_checkboxes[label] === 'undefined' || this.expanded_checkboxes[label] == false;
+        var label = this.getLabel(checkbox);
+        return typeof this.expanded_checkboxes[label] == 'undefined' || this.expanded_checkboxes[label] == false;
       },
       collapseAllGroups: function(checkbox) {
-        const label = this.getLabel(checkbox);
+        var label = this.getLabel(checkbox);
         // Close all other expanded groups.
-        for (const i in this.expanded_checkboxes) {
+        for (var i in this.expanded_checkboxes) {
           if (i !== label && this.expanded_checkboxes[i] !== false) {
             this.expanded_checkboxes[i] = false;
           }
         }
       },
       checkboxIsDisabled: function(title, value) {
-        const component = this.$parent;
+        var component = this.$parent;
         switch (title) {
           case "Age":
             if (typeof component.facets.static_age_filter !== 'undefined') {
-              for (const i in component.facets.static_age_filter) {
+              for (var i in component.facets.static_age_filter) {
                 if (component.facets.static_age_filter[i]['filter'] == value && component.facets.static_age_filter[i]['count'] === 0) {
                   return true;
                 }
@@ -132,7 +130,7 @@
               typeof component.facets.days_of_week[value] !== 'undefined' &&
               typeof component.facets.days_of_week[value]['filter'] !== 'undefined'
             ) {
-              for (const i in component.facets.days_of_week) {
+              for (var i in component.facets.days_of_week) {
                 if (component.facets.days_of_week[i]['filter'] == component.daysMap[value] && component.facets.days_of_week[i]['count'] === 0) {
                   return true;
                 }
@@ -143,13 +141,13 @@
         return false;
       },
       groupHasCategories: function(title, value) {
-        const component = this.$parent;
-        let countOfExcludedCategories = 0;
+        var component = this.$parent,
+          countOfExcludedCategories = 0;
         switch (title) {
           case "Category":
             if (component.categoriesExcluded.length > 0) {
-              for (const j in value) {
-                for (const i in component.categoriesExcluded) {
+              for (var j in value) {
+                for (var i in component.categoriesExcluded) {
                   if (component.categoriesExcluded[i] == value[j]['value']) {
                     countOfExcludedCategories++;
                   }
@@ -165,11 +163,11 @@
         return true;
       },
       checkboxIsExcluded: function(title, value) {
-        const component = this.$parent;
+        var component = this.$parent;
         switch (title) {
           case "Category":
             if (component.categoriesExcluded.length > 0) {
-              for (const i in component.categoriesExcluded) {
+              for (var i in component.categoriesExcluded) {
                 if (component.categoriesExcluded[i] == value) {
                   return true;
                 }
@@ -180,14 +178,14 @@
         return false;
       },
       groupStatus: function(value) {
-        if (typeof this.dependencies[value] === 'undefined') {
+        if (typeof this.dependencies[value] == 'undefined') {
           return false;
         }
 
-        let foundChecked = false;
-        let foundUnChecked = false;
-        for (const i in this.dependencies[value]) {
-          let val = this.dependencies[value][i];
+        var foundChecked = false;
+        var foundUnChecked = false;
+        for (var i in this.dependencies[value]) {
+          var val = this.dependencies[value][i];
           if (!isNaN(val)) {
             val = +val;
           }
@@ -211,10 +209,10 @@
         }
       },
       groupCounter: function(group) {
-        let counter = 0;
+        var counter = 0;
         if (typeof group !== 'undefined' && typeof this.dependencies[group] !== 'undefined') {
-          for (const i in this.dependencies[group]) {
-            for (const j in this.checked) {
+          for (var i in this.dependencies[group]) {
+            for (var j in this.checked) {
               if (this.dependencies[group][i] == this.checked[j]) {
                 counter ++;
               }
@@ -223,7 +221,7 @@
         }
         else {
           counter = this.checked.length;
-          for (const k in this.checked) {
+          for (var k in this.checked) {
             if (this.checked[k] == 0) {
               counter--;
             }
@@ -232,18 +230,18 @@
         return counter;
       },
       selectDependent: function(value) {
-        if (typeof this.dependencies[value] === 'undefined') {
+        if (typeof this.dependencies[value] == 'undefined') {
           return false;
         }
-        const removeValue = (this.groupStatus(value) == 'all' || this.groupStatus(value) == 'partial');
-        for (const i in this.dependencies[value]) {
-          const key = this.checked.indexOf(this.dependencies[value][i]);
-          if (typeof this.dependencies[value][i] !== 'string' && typeof this.dependencies[value][i] !== 'number') {
+        var removeValue = (this.groupStatus(value) == 'all' || this.groupStatus(value) == 'partial');
+        for (var i in this.dependencies[value]) {
+          var key = this.checked.indexOf(this.dependencies[value][i]);
+          if (typeof this.dependencies[value][i] != 'string' && typeof this.dependencies[value][i] != 'number') {
             continue;
           }
           // If we need to add and it was not checked yet.
           if (key == -1 && !removeValue) {
-            let setVal = this.dependencies[value][i];
+            var setVal = this.dependencies[value][i];
             if (!isNaN(setVal)) {
               setVal = +setVal;
             }
@@ -321,12 +319,12 @@
       if (typeof this.default !== 'undefined') {
         this.checked = this.default;
       }
-      for (const i in this.radios) {
-        const radio = this.radios[i];
-        if (typeof radio === 'object') {
+      for (var i in this.radios) {
+        radio = this.radios[i];
+        if (typeof radio == 'object') {
           this.dependencies[radio.label] = [];
-          for (const k in radio.value) {
-            const item = radio.value[k];
+          for (var k in radio.value) {
+            var item = radio.value[k];
             this.dependencies[radio.label].push(item.value);
           }
         }
@@ -354,24 +352,23 @@
         return data.label;
       },
       collapseGroup: function(checkbox) {
-        const label = this.getLabel(checkbox);
-        return typeof this.expanded_checkboxes[label] === 'undefined' || this.expanded_checkboxes[label] == false;
+        var label = this.getLabel(checkbox);
+        return typeof this.expanded_checkboxes[label] == 'undefined' || this.expanded_checkboxes[label] == false;
       },
       collapseAllGroups: function(checkbox) {
-        const label = this.getLabel(checkbox);
+        var label = this.getLabel(checkbox);
         // Close all other expanded groups.
-        for (const i in this.expanded_checkboxes) {
+        for (var i in this.expanded_checkboxes) {
           if (i !== label && this.expanded_checkboxes[i] !== false) {
             this.expanded_checkboxes[i] = false;
           }
         }
       },
       groupCounter: function(group) {
-        let counter = 0;
+        var counter = 0;
         if (typeof group !== 'undefined' && typeof this.dependencies[group] !== 'undefined') {
-          for (const i in this.dependencies[group]) {
-            // eslint-disable-next-line no-unused-vars -- kept as written: the body compares with the whole list, not with j.
-            for (const j in this.checked) {
+          for (var i in this.dependencies[group]) {
+            for (var j in this.checked) {
               if (this.dependencies[group][i] == this.checked) {
                 counter = 1;
               }
@@ -484,10 +481,10 @@
       configSettings: [],
     },
     created: function () {
-      const component = this;
+      var component = this;
 
-      if (typeof this.$route.query.locations !== 'undefined') {
-        const locationsGet = decodeURIComponent(this.$route.query.locations);
+      if (typeof this.$route.query.locations != 'undefined') {
+        var locationsGet = decodeURIComponent(this.$route.query.locations);
         for (let i = 0; i < locationsGet.length; i++) {
           locationsGet[i] = +locationsGet[i];
         }
@@ -496,8 +493,8 @@
         }
       }
 
-      if (typeof this.$route.query.categories !== 'undefined') {
-        const categoriesGet = decodeURIComponent(this.$route.query.categories);
+      if (typeof this.$route.query.categories != 'undefined') {
+        var categoriesGet = decodeURIComponent(this.$route.query.categories);
         for (let i = 0; i < categoriesGet.length; i++) {
           categoriesGet[i] = +categoriesGet[i];
         }
@@ -506,8 +503,8 @@
         }
       }
 
-      if (typeof this.$route.query.exclude !== 'undefined') {
-        const excludeCategoriesGet = decodeURIComponent(this.$route.query.exclude);
+      if (typeof this.$route.query.exclude != 'undefined') {
+        var excludeCategoriesGet = decodeURIComponent(this.$route.query.exclude);
         for (let i = 0; i < excludeCategoriesGet.length; i++) {
           excludeCategoriesGet[i] = +excludeCategoriesGet[i];
         }
@@ -516,36 +513,36 @@
         }
       }
 
-      if (typeof this.$route.query.ages !== 'undefined') {
-        const agesGet = decodeURIComponent(this.$route.query.ages);
+      if (typeof this.$route.query.ages != 'undefined') {
+        var agesGet = decodeURIComponent(this.$route.query.ages);
         if (agesGet) {
           this.ages = agesGet.split(',');
         }
       }
 
-      if (typeof this.$route.query.days !== 'undefined') {
-        const daysGet = decodeURIComponent(this.$route.query.days);
+      if (typeof this.$route.query.days != 'undefined') {
+        var daysGet = decodeURIComponent(this.$route.query.days);
         if (daysGet) {
           this.days = daysGet.split(',');
         }
       }
 
-      if (typeof this.$route.query.weeks !== 'undefined') {
-        const weeksGet = decodeURIComponent(this.$route.query.weeks);
+      if (typeof this.$route.query.weeks != 'undefined') {
+        var weeksGet = decodeURIComponent(this.$route.query.weeks);
         if (weeksGet) {
           this.weeks = weeksGet.split(',');
         }
       }
 
-      if (typeof this.$route.query.keywords !== 'undefined') {
-        const keywordsGet = decodeURIComponent(this.$route.query.keywords);
+      if (typeof this.$route.query.keywords != 'undefined') {
+        var keywordsGet = decodeURIComponent(this.$route.query.keywords);
         if (keywordsGet) {
           this.keywords = keywordsGet;
         }
       }
 
-      if (typeof this.$route.query.sort !== 'undefined') {
-        const sortGet = decodeURIComponent(this.$route.query.sort);
+      if (typeof this.$route.query.sort != 'undefined') {
+        var sortGet = decodeURIComponent(this.$route.query.sort);
         if (sortGet) {
           this.sort = sortGet;
         }
@@ -642,7 +639,7 @@
     },
     methods: {
       arrayFilter: function(array) {
-        if (typeof array !== 'array') {
+        if (typeof array != 'array') {
           return array;
         }
         return array.filter(function(word){ return word.length > 0 && word != 'undefined'; }).map(function (word) {
@@ -653,8 +650,8 @@
         });
       },
       runAjaxRequest: function(reset_pager) {
-        const component = this;
-        let url = drupalSettings.path.baseUrl + 'af/get-data';
+        var component = this;
+        var url = drupalSettings.path.baseUrl + 'af/get-data';
 
         // If alternative search provided modify parameters to get some results for most important criteria.
         if (typeof this.alternativeCriteria !== 'undefined') {
@@ -681,7 +678,7 @@
           this.alternativeCriteria = '';
         }
 
-        const query = [],
+        var query = [],
         cleanLocations = this.locations.map(function(word){ return word; });
         if (cleanLocations.length > 0) {
           query.push('locations=' + encodeURIComponent(cleanLocations.join(',')));
@@ -689,28 +686,28 @@
         if (this.keywords.length > 0 && this.keywords != 'undefined') {
           query.push('keywords=' + encodeURIComponent(this.keywords));
         }
-        const cleanCategories = this.categories.map(function(word){ return word; });
+        var cleanCategories = this.categories.map(function(word){ return word; });
         if (cleanCategories.length > 0) {
           query.push('categories=' + encodeURIComponent(cleanCategories.join(',')));
         }
         if (this.categoriesExcluded.length > 0) {
           query.push('exclude=' + encodeURIComponent(this.categoriesExcluded.join(',')));
         }
-        const cleanAges = this.ages.filter(function(word){ return word; });
+        var cleanAges = this.ages.filter(function(word){ return word; });
         if (cleanAges.length > 0) {
           query.push('ages=' + encodeURIComponent(cleanAges.join(',')));
         }
-        const cleanDays = this.days.filter(function(word){ return word; });
+        var cleanDays = this.days.filter(function(word){ return word; });
         if (cleanDays.length > 0) {
           query.push('days=' + encodeURIComponent(cleanDays.join(',')));
         }
-        const cleanWeeks = this.weeks.filter(function(word){ return word; });
+        var cleanWeeks = this.weeks.filter(function(word){ return word; });
         if (cleanWeeks.length > 0) {
           query.push('weeks=' + encodeURIComponent(cleanWeeks.join(',')));
         }
-        if (typeof this.current_page !== 'undefined' && this.current_page > 0) {
+        if (typeof this.current_page != 'undefined' && this.current_page > 0) {
           // Undefined pager_info means it is Daxko.
-          if (typeof pager_info === 'undefined' && typeof this.pages[this.current_page] !== 'undefined') {
+          if (typeof pager_info == 'undefined' && typeof this.pages[this.current_page] != 'undefined') {
             query.push('next=' + encodeURIComponent(this.pages[this.current_page]));
           }
         }
@@ -721,7 +718,7 @@
         }
         query.push('page=' + encodeURIComponent(this.current_page));
 
-        if (typeof this.sort !== 'undefined' && this.sort !== '') {
+        if (typeof this.sort != 'undefined' && this.sort !== '') {
           query.push('sort=' + encodeURIComponent(this.sort));
         }
 
@@ -775,7 +772,7 @@
         return address_out;
       },
       populatePopupMoreInfo: function(index) {
-        const component = this;
+        var component = this;
 
         // This means we already have all data so no need to run extra ajax call.
         if (component.table[index].availability_status !== '') {
@@ -819,10 +816,10 @@
           return;
         }
 
-        let url = drupalSettings.path.baseUrl + 'af/more-info';
+        var url = drupalSettings.path.baseUrl + 'af/more-info';
 
         // Pass all the query parameters to Details call so we could build the logging.
-        const query = [];
+        var query = [];
         query.push('log=' + encodeURIComponent(this.table[index].log_id));
         query.push('details=' + encodeURIComponent(this.table[index].name));
         query.push('nid=' + encodeURIComponent(this.table[index].nid));
@@ -855,7 +852,7 @@
           component.moreInfoPopup.description = component.table[index].description;
 
           component.moreInfoPopup.price = component.table[index].price;
-          const age_output = component.table[index].ages;
+          let age_output = component.table[index].ages;
           component.moreInfoPopup.ages = age_output;
           component.moreInfoPopup.gender = component.table[index].gender;
 
@@ -932,13 +929,13 @@
   });
 
   Drupal.behaviors.openyGroupsCollapse = {
-    attach: function (context) {
-      const groups = [
+    attach: function (context, settings) {
+      let groups = [
         'scheduleGroup',
         'activityGroup',
         'locationGroup'
       ];
-      groups.forEach(function(group) {
+      groups.map(function(group) {
         // Bootstrap 4 fires its collapse events as library events, not DOM
         // events, so a native listener cannot hear them; it sets aria-expanded
         // on the toggle as the transition starts, so the icon follows that.

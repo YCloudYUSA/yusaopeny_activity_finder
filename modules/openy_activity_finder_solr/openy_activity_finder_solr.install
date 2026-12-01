@@ -26,8 +26,7 @@ function openy_activity_finder_solr_update_8001() {
  * Implements hook_update_dependencies().
  */
 function openy_activity_finder_solr_update_dependencies() {
-  // The tag index fields need the field storage that openy_node_session
-  // 8017 creates.
+  // The tag index fields need the field storage that openy_node_session 8017 creates.
   $dependencies['openy_activity_finder_solr'][8001] = [
     'openy_node_session' => 8017,
   ];

@@ -30,15 +30,6 @@ export default defineConfig({
   },
 
   build: {
-    // Terser, not esbuild: esbuild names a minified function `$`, and a `$(`
-    // in a bundle is indistinguishable from a jQuery call for the checks that
-    // look for jQuery in built files.
-    minify: 'terser',
-    terserOptions: {
-      mangle: {
-        reserved: ['$']
-      }
-    },
     lib: {
       entry: path.resolve(__dirname, 'src/main.js'),
       name: 'activity_finder_4',

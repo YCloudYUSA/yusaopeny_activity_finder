@@ -2,8 +2,6 @@
 
 namespace Drupal\openy_activity_finder;
 
-use Drupal\Core\StringTranslation\StringTranslationTrait;
-
 /**
  * Resolves a block's backend and assembles the runProgramSearch response.
  *
@@ -14,8 +12,6 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
  * backends at once and merging them is an experimental Follow-up — not here.
  */
 class ActivityFinderBackendAggregator {
-
-  use StringTranslationTrait;
 
   /**
    * The backend plugin manager.
@@ -71,7 +67,7 @@ class ActivityFinderBackendAggregator {
   public function search(array $plugin_ids, array $parameters, int $log_id): array {
     $backend = $this->getPrimaryBackend($plugin_ids);
     if (!$backend) {
-      return ['error' => (string) $this->t('Activity Finder is not available now.')];
+      return ['error' => (string) t('Activity Finder is not available now.')];
     }
 
     $id = $backend->getPluginId();

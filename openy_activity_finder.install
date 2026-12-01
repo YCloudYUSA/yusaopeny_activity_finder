@@ -241,10 +241,8 @@ function openy_activity_finder_update_8404() {
 }
 
 /**
- * Update configs for the search index.
- *
- * Configs should be sent in an array where the key is the directory and the
- * value is an array of config files.
+ * Update configs for search index. Configs should be sent in an array where the
+ * key is the directory and the value is an array of config files.
  */
 function _af_config_import($import = ['optional' => ['search_api.index.default']]) {
   $cim = \Drupal::service('config_import.importer');
@@ -297,9 +295,9 @@ function openy_activity_finder_update_9004() {
 }
 
 /**
- * Migrate the background_image from entity_browser to media_library format.
+ * Migrate Activity Finder background_image from entity_browser to media_library format.
  *
- * Entity_browser stored values as "media:123" (entity_type:entity_id).
+ * entity_browser stored values as "media:123" (entity_type:entity_id).
  * media_library stores just the integer ID "123".
  * Without migration the block edit form shows empty image selection and
  * re-saving the block would silently lose the background image.
@@ -350,7 +348,7 @@ function _openy_activity_finder_migrate_background_image_table($database, string
  * Migrates a single row if its background_image is in legacy format.
  */
 function _openy_activity_finder_migrate_background_image_row($database, string $table, string $config_col, $row): int {
-  $config = unserialize($row->{$config_col}, ['allowed_classes' => FALSE]);
+  $config = unserialize($row->{$config_col});
   $value = $config['background_image'] ?? NULL;
 
   if (empty($value) || !is_string($value) || !str_contains($value, ':')) {
@@ -371,12 +369,12 @@ function _openy_activity_finder_migrate_background_image_row($database, string $
 }
 
 /**
- * Convert the global backend service id to a plugin id; keep Solr on Solr.
+ * Convert the global backend service id to a plugin id; keep Solr sites on Solr.
  *
- * The backend is now a plugin (ActivityFinderBackend) selected by id. Sites
- * that used the Solr service get the openy_activity_finder_solr submodule
- * enabled and their backend setting mapped to the 'solr' plugin, so behaviour
- * is unchanged. Fresh installs default to the 'mock' plugin (no Solr).
+ * The backend is now a plugin (ActivityFinderBackend) selected by id. Sites that
+ * used the Solr service get the openy_activity_finder_solr submodule enabled and
+ * their backend setting mapped to the 'solr' plugin, so behaviour is unchanged.
+ * Fresh installs default to the 'mock' plugin (no Solr).
  *
  * 'openy_activity_finder.solr_backend' was the default value in 6.x, so it is
  * also set on sites without Solr. Those get the 'mock' plugin instead of the

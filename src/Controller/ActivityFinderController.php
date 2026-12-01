@@ -27,36 +27,26 @@ class ActivityFinderController extends ControllerBase {
   const CACHE_LIFETIME = 300;
 
   /**
-   * The backend aggregator.
-   *
    * @var \Drupal\openy_activity_finder\ActivityFinderBackendAggregator
    */
   protected $aggregator;
 
   /**
-   * The backend plugin manager.
-   *
    * @var \Drupal\openy_activity_finder\ActivityFinderBackendManager
    */
   protected $backendManager;
 
   /**
-   * The cache backend.
-   *
    * @var \Drupal\Core\Cache\CacheBackendInterface
    */
   protected $cacheBackend;
 
   /**
-   * The time service.
-   *
    * @var \Drupal\Component\Datetime\TimeInterface
    */
   protected $time;
 
   /**
-   * The module settings.
-   *
    * @var \Drupal\Core\Config\ImmutableConfig
    */
   protected $config;
@@ -69,7 +59,7 @@ class ActivityFinderController extends ControllerBase {
     ActivityFinderBackendManager $backend_manager,
     CacheBackendInterface $cacheBackend,
     TimeInterface $time,
-    ImmutableConfig $config,
+    ImmutableConfig $config
   ) {
     $this->aggregator = $aggregator;
     $this->backendManager = $backend_manager;
@@ -193,7 +183,7 @@ class ActivityFinderController extends ControllerBase {
       $debugMsg .= " Setting new cache, cid: $cid, expiration: $expire";
     }
     if (!$this->config->get('disable_cache_debug_log')) {
-      $this->getLogger('openy_activity_finder')->debug($debugMsg);
+      \Drupal::logger('openy_activity_finder')->debug($debugMsg);
     }
     return new JsonResponse($data);
   }
@@ -245,10 +235,8 @@ class ActivityFinderController extends ControllerBase {
    * Callback to retrieve programs full information.
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
-   *   The request.
    *
    * @return \Symfony\Component\HttpFoundation\JsonResponse
-   *   The program information.
    */
   public function ajaxProgramsMoreInfo(Request $request) {
     $parameters = $request->query->all();

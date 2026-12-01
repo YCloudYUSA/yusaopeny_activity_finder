@@ -126,7 +126,6 @@ function openy_activity_finder_entity_delete(EntityInterface $entity) {
  * Helper function for Activity Finder cache invalidation.
  *
  * @param \Drupal\Core\Entity\EntityInterface $entity
- *   The entity that changed.
  */
 function _openy_activity_finder_invalidate_cache($entity) {
   if ($entity->getEntityTypeId() != 'node') {
