@@ -8,3 +8,4 @@ dependencies:
   - openy_activity_finder
   - y_lb
 version: 1.0.1
+upgrade_tool_tracked: true

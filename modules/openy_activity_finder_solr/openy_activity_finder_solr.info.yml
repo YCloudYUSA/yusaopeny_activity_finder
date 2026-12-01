@@ -8,3 +8,4 @@ dependencies:
   - openy_node_session:openy_node_session
   - drupal:search_api
   - search_api_solr:search_api_solr
+upgrade_tool_tracked: true
