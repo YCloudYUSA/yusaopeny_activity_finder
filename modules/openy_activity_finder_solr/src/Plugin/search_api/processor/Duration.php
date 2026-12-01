@@ -52,10 +52,11 @@ class Duration extends ProcessorPluginBase implements ContainerFactoryPluginInte
    * @param \Drupal\Core\Config\ConfigFactory $config_factory
    *   The Config Factory.
    */
-  public function __construct(array $configuration,
+  public function __construct(
+    array $configuration,
     $plugin_id,
     $plugin_definition,
-    ConfigFactory $config_factory
+    ConfigFactory $config_factory,
   ) {
     $this->configFactory = $config_factory;
     parent::__construct($configuration, $plugin_id, $plugin_definition);
@@ -155,7 +156,7 @@ class Duration extends ProcessorPluginBase implements ContainerFactoryPluginInte
       ->get('durations');
     foreach (explode(PHP_EOL, $durations_config) as $row) {
       $row = trim($row);
-      [$duration, ] = explode('|', $row);
+      [$duration] = explode('|', $row);
       $values[$duration] = $duration;
     }
     ksort($values);
@@ -170,7 +171,9 @@ class Duration extends ProcessorPluginBase implements ContainerFactoryPluginInte
    *   A sorted array of durations from config.
    * @param int $session_duration
    *   A duration of the session in days.
+   *
    * @return int
+   *   The duration of the config the session fits into.
    */
   private function getDurationValue(array $config_durations, int $session_duration): int {
     foreach ($config_durations as $duration) {
@@ -186,12 +189,13 @@ class Duration extends ProcessorPluginBase implements ContainerFactoryPluginInte
    * Get the system timezone from the site config.
    *
    * @return \DateTimeZone
+   *   The timezone of the site.
+   *
    * @throws \Exception
    */
   private function getSystemTimezone(): \DateTimeZone {
-    return
-      new \DateTimeZone($this->configFactory->get('system.date')
-        ->get('timezone')['default']);
+    return new \DateTimeZone($this->configFactory->get('system.date')
+      ->get('timezone')['default']);
   }
 
 }

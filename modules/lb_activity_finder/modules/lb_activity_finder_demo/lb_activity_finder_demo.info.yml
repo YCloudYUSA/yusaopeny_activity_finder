@@ -11,3 +11,4 @@ dependencies:
   - drupal:y_lb
   - y_lb_demo_content:y_lb_demo_content
   - openy_node_landing:openy_node_landing
+upgrade_tool_tracked: true

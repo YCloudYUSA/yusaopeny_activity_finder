@@ -12,3 +12,4 @@ dependencies:
   - paragraphs:paragraphs
   - plugin:plugin
 version: 4.0.2
+upgrade_tool_tracked: true

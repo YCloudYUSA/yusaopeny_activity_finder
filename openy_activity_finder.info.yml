@@ -8,3 +8,4 @@ dependencies:
   - drupal:rest
   - openy_map
   - openy_system
+upgrade_tool_tracked: true

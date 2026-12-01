@@ -1,49 +1,51 @@
 openy_activity_finder:
-  version: 0.1
+  version: 0.2
   js:
     openy_af_vue_app/dist/main.js: {minified: true}
   css:
     base:
       css/activity_finder.css: {}
   dependencies:
+    - core/jquery
     - openy_system/openy_system.helpers
     - openy_system/openy_system.modal
     - openy_system/openy_system.ajax_spinner
     - openy_system/openy_system.cards
     - openy_system/openy_system.stepper
-    - openy_system/jquery.matchHeight
     - openy_system/polyfill
     - openy_system/vue
     - openy_system/vue-router
     - openy_system/moment
 
 openy_camp_finder:
-  version: 0.1
+  version: 0.2
   js:
     openy_cf_vue_app/dist/main.js: {minified: true}
   css:
     base:
       css/activity_finder.css: {}
   dependencies:
+    - core/jquery
     - openy_system/openy_system.helpers
     - openy_system/openy_system.modal
     - openy_system/openy_system.ajax_spinner
     - openy_system/openy_system.cards
     - openy_system/openy_system.stepper
-    - openy_system/jquery.matchHeight
     - openy_system/polyfill
     - openy_system/vue
     - openy_system/vue-router
     - openy_system/moment
 
 openy_activity_finder_search:
-  version: 0.1
+  version: 0.2
   css:
     base:
       css/activity_finder.css: {}
   js:
     js/programs_search.js: {}
   dependencies:
+    - core/drupal
+    - core/once
     - openy_system/openy_system.helpers
     - openy_system/openy_system.modal
     - openy_system/openy_system.ajax_spinner
@@ -57,13 +59,14 @@ openy_activity_finder_search:
     - openy_system/addtocal
 
 activity_finder_4:
-  version: 4.65
+  version: 4.66
   js:
     openy_af4_vue_app/dist/activity_finder_4.umd.min.js: { minified: true }
   css:
     theme:
       openy_af4_vue_app/dist/activity_finder_4.css: { minified: true }
   dependencies:
+    - core/drupal
     - openy_system/polyfill
     - openy_system/openy_system.ajax_spinner
     - openy_system/openy_system.modal

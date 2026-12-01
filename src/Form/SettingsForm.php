@@ -109,6 +109,8 @@ class SettingsForm extends ConfigFormBase {
    *   The openy map manager.
    * @param \Drupal\Core\Logger\LoggerChannelInterface $logger
    *   The logger channel.
+   * @param \Drupal\openy_activity_finder\ActivityFinderBackendManager $backend_manager
+   *   The Activity Finder backend plugin manager.
    */
   public function __construct(
     ConfigFactoryInterface $config_factory,
@@ -120,7 +122,7 @@ class SettingsForm extends ConfigFormBase {
     CacheTagsInvalidatorInterface $cacheTagsInvalidator,
     OpenyMapManager $openyMapManager,
     LoggerChannelInterface $logger,
-    ActivityFinderBackendManager $backend_manager
+    ActivityFinderBackendManager $backend_manager,
   ) {
     parent::__construct($config_factory, $typedConfigManager);
     $this->moduleHandler = $module_handler;
@@ -257,21 +259,21 @@ class SettingsForm extends ConfigFormBase {
       '#title' => $this->t('Allowed location types'),
       '#options' => $node_type_options,
       '#default_value' => $config->get('location_types') ?? ['branch', 'camp', 'facility'],
-      '#description' => $this->t('Select which location content types should be used in Activity Finder. This will limit ALL Activity Finder blocks on the site. To limit by specific locations, use the "Exclude Locations" field on each block.')
+      '#description' => $this->t('Select which location content types should be used in Activity Finder. This will limit ALL Activity Finder blocks on the site. To limit by specific locations, use the "Exclude Locations" field on each block.'),
     ];
 
     $form['weeks'] = [
       '#type' => 'textarea',
       '#title' => $this->t('Weeks'),
       '#default_value' => $config->get('weeks'),
-      '#description' => t('Weeks mapping. One per line. Example: "8-6-2020,Week 1: June 8,8-24-2020,Week 11: August 24"'),
+      '#description' => $this->t('Weeks mapping. One per line. Example: "8-6-2020,Week 1: June 8,8-24-2020,Week 11: August 24"'),
     ];
 
     $form['durations'] = [
       '#type' => 'textarea',
       '#title' => $this->t('Durations'),
       '#default_value' => $config->get('durations'),
-      '#description' => t('Durations mapping. Enter one value per line, in the format {duration_in_days}|label.'),
+      '#description' => $this->t('Durations mapping. Enter one value per line, in the format {duration_in_days}|label.'),
     ];
 
     $form['exclude'] = [
@@ -458,6 +460,7 @@ class SettingsForm extends ConfigFormBase {
    * Return Data structure the same as in Program search.
    *
    * @return array
+   *   The data structure.
    */
   public function getActivityFinderDataStructure() {
     $request = $this->getRequest();

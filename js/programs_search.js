@@ -1,11 +1,35 @@
-(function ($) {
+/* eslint-disable eqeqeq -- ids, ages and counts arrive as numbers or strings and are compared across both; strict equality would change which filters match. */
+(function (Drupal, once) {
   Vue.config.devtools = true;
 
-  if (!$('.schedule-dashboard__wrapper').length) {
+  if (!document.querySelector('.schedule-dashboard__wrapper')) {
     return;
   }
 
-  var router = new VueRouter({
+  /**
+   * Fetches JSON; a failed request rejects, so the chained callbacks do not run.
+   */
+  function getJson(url) {
+    return fetch(url).then(function (response) {
+      if (!response.ok) {
+        throw new Error(response.status + ' ' + response.statusText);
+      }
+      return response.json();
+    });
+  }
+
+  /**
+   * Scrolls smoothly to the top of the search wrapper.
+   */
+  function scrollToWrapper() {
+    const wrapper = document.querySelector('.schedule-dashboard__wrapper');
+    window.scrollTo({
+      top: wrapper.getBoundingClientRect().top + window.scrollY - 200,
+      behavior: 'smooth'
+    });
+  }
+
+  const router = new VueRouter({
     mode: 'history',
     routes: []
   });
@@ -32,13 +56,13 @@
           return +item;
         });
       }
-      for (var i in this.checkboxes) {
-        checkbox = this.checkboxes[i];
-        if (typeof checkbox == 'object') {
+      for (const i in this.checkboxes) {
+        const checkbox = this.checkboxes[i];
+        if (typeof checkbox === 'object') {
           this.dependencies[checkbox.label] = [];
-          for (var k in checkbox.value) {
-            var item = checkbox.value[k];
-            var value = isNaN(item.value) ? item.value : +item.value;
+          for (const k in checkbox.value) {
+            const item = checkbox.value[k];
+            const value = isNaN(item.value) ? item.value : +item.value;
             this.dependencies[checkbox.label].push(value);
           }
         }
@@ -47,8 +71,8 @@
     watch: {
       checked: function(values) {
         // Some of the values could be empty. Clean them up.
-        var cleanValues = [];
-        for (key in values) {
+        const cleanValues = [];
+        for (const key in values) {
           if (values[key] != '') {
             cleanValues.push(values[key]);
           }
@@ -76,24 +100,24 @@
         return data.label;
       },
       collapseGroup: function(checkbox) {
-        var label = this.getLabel(checkbox);
-        return typeof this.expanded_checkboxes[label] == 'undefined' || this.expanded_checkboxes[label] == false;
+        const label = this.getLabel(checkbox);
+        return typeof this.expanded_checkboxes[label] === 'undefined' || this.expanded_checkboxes[label] == false;
       },
       collapseAllGroups: function(checkbox) {
-        var label = this.getLabel(checkbox);
+        const label = this.getLabel(checkbox);
         // Close all other expanded groups.
-        for (var i in this.expanded_checkboxes) {
+        for (const i in this.expanded_checkboxes) {
           if (i !== label && this.expanded_checkboxes[i] !== false) {
             this.expanded_checkboxes[i] = false;
           }
         }
       },
       checkboxIsDisabled: function(title, value) {
-        var component = this.$parent;
+        const component = this.$parent;
         switch (title) {
           case "Age":
             if (typeof component.facets.static_age_filter !== 'undefined') {
-              for (var i in component.facets.static_age_filter) {
+              for (const i in component.facets.static_age_filter) {
                 if (component.facets.static_age_filter[i]['filter'] == value && component.facets.static_age_filter[i]['count'] === 0) {
                   return true;
                 }
@@ -107,7 +131,7 @@
               typeof component.facets.days_of_week[value] !== 'undefined' &&
               typeof component.facets.days_of_week[value]['filter'] !== 'undefined'
             ) {
-              for (var i in component.facets.days_of_week) {
+              for (const i in component.facets.days_of_week) {
                 if (component.facets.days_of_week[i]['filter'] == component.daysMap[value] && component.facets.days_of_week[i]['count'] === 0) {
                   return true;
                 }
@@ -118,13 +142,13 @@
         return false;
       },
       groupHasCategories: function(title, value) {
-        var component = this.$parent,
-          countOfExcludedCategories = 0;
+        const component = this.$parent;
+        let countOfExcludedCategories = 0;
         switch (title) {
           case "Category":
             if (component.categoriesExcluded.length > 0) {
-              for (var j in value) {
-                for (var i in component.categoriesExcluded) {
+              for (const j in value) {
+                for (const i in component.categoriesExcluded) {
                   if (component.categoriesExcluded[i] == value[j]['value']) {
                     countOfExcludedCategories++;
                   }
@@ -140,11 +164,11 @@
         return true;
       },
       checkboxIsExcluded: function(title, value) {
-        var component = this.$parent;
+        const component = this.$parent;
         switch (title) {
           case "Category":
             if (component.categoriesExcluded.length > 0) {
-              for (var i in component.categoriesExcluded) {
+              for (const i in component.categoriesExcluded) {
                 if (component.categoriesExcluded[i] == value) {
                   return true;
                 }
@@ -155,14 +179,14 @@
         return false;
       },
       groupStatus: function(value) {
-        if (typeof this.dependencies[value] == 'undefined') {
+        if (typeof this.dependencies[value] === 'undefined') {
           return false;
         }
 
-        var foundChecked = false;
-        var foundUnChecked = false;
-        for (var i in this.dependencies[value]) {
-          var val = this.dependencies[value][i];
+        let foundChecked = false;
+        let foundUnChecked = false;
+        for (const i in this.dependencies[value]) {
+          let val = this.dependencies[value][i];
           if (!isNaN(val)) {
             val = +val;
           }
@@ -186,10 +210,10 @@
         }
       },
       groupCounter: function(group) {
-        var counter = 0;
+        let counter = 0;
         if (typeof group !== 'undefined' && typeof this.dependencies[group] !== 'undefined') {
-          for (var i in this.dependencies[group]) {
-            for (var j in this.checked) {
+          for (const i in this.dependencies[group]) {
+            for (const j in this.checked) {
               if (this.dependencies[group][i] == this.checked[j]) {
                 counter ++;
               }
@@ -198,7 +222,7 @@
         }
         else {
           counter = this.checked.length;
-          for (var k in this.checked) {
+          for (const k in this.checked) {
             if (this.checked[k] == 0) {
               counter--;
             }
@@ -207,18 +231,18 @@
         return counter;
       },
       selectDependent: function(value) {
-        if (typeof this.dependencies[value] == 'undefined') {
+        if (typeof this.dependencies[value] === 'undefined') {
           return false;
         }
-        var removeValue = (this.groupStatus(value) == 'all' || this.groupStatus(value) == 'partial');
-        for (var i in this.dependencies[value]) {
-          var key = this.checked.indexOf(this.dependencies[value][i]);
-          if (typeof this.dependencies[value][i] != 'string' && typeof this.dependencies[value][i] != 'number') {
+        const removeValue = (this.groupStatus(value) == 'all' || this.groupStatus(value) == 'partial');
+        for (const i in this.dependencies[value]) {
+          const key = this.checked.indexOf(this.dependencies[value][i]);
+          if (typeof this.dependencies[value][i] !== 'string' && typeof this.dependencies[value][i] !== 'number') {
             continue;
           }
           // If we need to add and it was not checked yet.
           if (key == -1 && !removeValue) {
-            var setVal = this.dependencies[value][i];
+            let setVal = this.dependencies[value][i];
             if (!isNaN(setVal)) {
               setVal = +setVal;
             }
@@ -296,12 +320,12 @@
       if (typeof this.default !== 'undefined') {
         this.checked = this.default;
       }
-      for (var i in this.radios) {
-        radio = this.radios[i];
-        if (typeof radio == 'object') {
+      for (const i in this.radios) {
+        const radio = this.radios[i];
+        if (typeof radio === 'object') {
           this.dependencies[radio.label] = [];
-          for (var k in radio.value) {
-            var item = radio.value[k];
+          for (const k in radio.value) {
+            const item = radio.value[k];
             this.dependencies[radio.label].push(item.value);
           }
         }
@@ -329,23 +353,24 @@
         return data.label;
       },
       collapseGroup: function(checkbox) {
-        var label = this.getLabel(checkbox);
-        return typeof this.expanded_checkboxes[label] == 'undefined' || this.expanded_checkboxes[label] == false;
+        const label = this.getLabel(checkbox);
+        return typeof this.expanded_checkboxes[label] === 'undefined' || this.expanded_checkboxes[label] == false;
       },
       collapseAllGroups: function(checkbox) {
-        var label = this.getLabel(checkbox);
+        const label = this.getLabel(checkbox);
         // Close all other expanded groups.
-        for (var i in this.expanded_checkboxes) {
+        for (const i in this.expanded_checkboxes) {
           if (i !== label && this.expanded_checkboxes[i] !== false) {
             this.expanded_checkboxes[i] = false;
           }
         }
       },
       groupCounter: function(group) {
-        var counter = 0;
+        let counter = 0;
         if (typeof group !== 'undefined' && typeof this.dependencies[group] !== 'undefined') {
-          for (var i in this.dependencies[group]) {
-            for (var j in this.checked) {
+          for (const i in this.dependencies[group]) {
+            // eslint-disable-next-line no-unused-vars -- kept as written: the body compares with the whole list, not with j.
+            for (const j in this.checked) {
               if (this.dependencies[group][i] == this.checked) {
                 counter = 1;
               }
@@ -458,10 +483,10 @@
       configSettings: [],
     },
     created: function () {
-      var component = this;
+      const component = this;
 
-      if (typeof this.$route.query.locations != 'undefined') {
-        var locationsGet = decodeURIComponent(this.$route.query.locations);
+      if (typeof this.$route.query.locations !== 'undefined') {
+        const locationsGet = decodeURIComponent(this.$route.query.locations);
         for (let i = 0; i < locationsGet.length; i++) {
           locationsGet[i] = +locationsGet[i];
         }
@@ -470,8 +495,8 @@
         }
       }
 
-      if (typeof this.$route.query.categories != 'undefined') {
-        var categoriesGet = decodeURIComponent(this.$route.query.categories);
+      if (typeof this.$route.query.categories !== 'undefined') {
+        const categoriesGet = decodeURIComponent(this.$route.query.categories);
         for (let i = 0; i < categoriesGet.length; i++) {
           categoriesGet[i] = +categoriesGet[i];
         }
@@ -480,8 +505,8 @@
         }
       }
 
-      if (typeof this.$route.query.exclude != 'undefined') {
-        var excludeCategoriesGet = decodeURIComponent(this.$route.query.exclude);
+      if (typeof this.$route.query.exclude !== 'undefined') {
+        const excludeCategoriesGet = decodeURIComponent(this.$route.query.exclude);
         for (let i = 0; i < excludeCategoriesGet.length; i++) {
           excludeCategoriesGet[i] = +excludeCategoriesGet[i];
         }
@@ -490,36 +515,36 @@
         }
       }
 
-      if (typeof this.$route.query.ages != 'undefined') {
-        var agesGet = decodeURIComponent(this.$route.query.ages);
+      if (typeof this.$route.query.ages !== 'undefined') {
+        const agesGet = decodeURIComponent(this.$route.query.ages);
         if (agesGet) {
           this.ages = agesGet.split(',');
         }
       }
 
-      if (typeof this.$route.query.days != 'undefined') {
-        var daysGet = decodeURIComponent(this.$route.query.days);
+      if (typeof this.$route.query.days !== 'undefined') {
+        const daysGet = decodeURIComponent(this.$route.query.days);
         if (daysGet) {
           this.days = daysGet.split(',');
         }
       }
 
-      if (typeof this.$route.query.weeks != 'undefined') {
-        var weeksGet = decodeURIComponent(this.$route.query.weeks);
+      if (typeof this.$route.query.weeks !== 'undefined') {
+        const weeksGet = decodeURIComponent(this.$route.query.weeks);
         if (weeksGet) {
           this.weeks = weeksGet.split(',');
         }
       }
 
-      if (typeof this.$route.query.keywords != 'undefined') {
-        var keywordsGet = decodeURIComponent(this.$route.query.keywords);
+      if (typeof this.$route.query.keywords !== 'undefined') {
+        const keywordsGet = decodeURIComponent(this.$route.query.keywords);
         if (keywordsGet) {
           this.keywords = keywordsGet;
         }
       }
 
-      if (typeof this.$route.query.sort != 'undefined') {
-        var sortGet = decodeURIComponent(this.$route.query.sort);
+      if (typeof this.$route.query.sort !== 'undefined') {
+        const sortGet = decodeURIComponent(this.$route.query.sort);
         if (sortGet) {
           this.sort = sortGet;
         }
@@ -581,24 +606,41 @@
         addtocalendar.load();
       }
       // Fix accessibility features, make atc calendar accessible by keyboard and screen readers.
-      $(".atcb-link").each(function () {
-        $(this).addClass('btn btn-lg btn-primary');
-        $(this).parent().find('ul').find('.atcb-item-link').attr("tabindex", 0);
-        $(this).attr("tabindex", 0).attr("href", '#').on('click', function (e) {
+      once('openy-atcb-link', '.atcb-link').forEach(function (link) {
+        link.classList.add('btn', 'btn-lg', 'btn-primary');
+        link.parentElement.querySelectorAll('ul .atcb-item-link').forEach(function (item) {
+          item.setAttribute('tabindex', 0);
+        });
+        link.setAttribute('tabindex', 0);
+        link.setAttribute('href', '#');
+        link.addEventListener('click', function (e) {
           e.preventDefault();
-          if (!$(this).hasClass('open')) {
-            $(".atcb-link").removeClass('open').parent().find('ul').removeClass('active').css('visibility', 'hidden !important');
-            $(this).addClass('open').parent().find('ul').addClass('active').css('visibility', 'visible !important').find('.atcb-item-link:eq(0)').focus();
+          const isOpen = link.classList.contains('open');
+          document.querySelectorAll('.atcb-link').forEach(function (other) {
+            other.classList.remove('open');
+            const list = other.parentElement.querySelector('ul');
+            if (list) {
+              list.classList.remove('active');
+            }
+          });
+          if (isOpen) {
+            return;
           }
-          else {
-            $(this).removeClass('open').parent().find('ul').removeClass('active').css('visibility', 'hidden !important');
+          link.classList.add('open');
+          const list = link.parentElement.querySelector('ul');
+          if (list) {
+            list.classList.add('active');
+            const first = list.querySelector('.atcb-item-link');
+            if (first) {
+              first.focus();
+            }
           }
         });
       });
     },
     methods: {
       arrayFilter: function(array) {
-        if (typeof array != 'array') {
+        if (typeof array !== 'array') {
           return array;
         }
         return array.filter(function(word){ return word.length > 0 && word != 'undefined'; }).map(function (word) {
@@ -609,8 +651,8 @@
         });
       },
       runAjaxRequest: function(reset_pager) {
-        var component = this;
-        var url = drupalSettings.path.baseUrl + 'af/get-data';
+        const component = this;
+        let url = drupalSettings.path.baseUrl + 'af/get-data';
 
         // If alternative search provided modify parameters to get some results for most important criteria.
         if (typeof this.alternativeCriteria !== 'undefined') {
@@ -637,7 +679,7 @@
           this.alternativeCriteria = '';
         }
 
-        var query = [],
+        const query = [],
         cleanLocations = this.locations.map(function(word){ return word; });
         if (cleanLocations.length > 0) {
           query.push('locations=' + encodeURIComponent(cleanLocations.join(',')));
@@ -645,28 +687,28 @@
         if (this.keywords.length > 0 && this.keywords != 'undefined') {
           query.push('keywords=' + encodeURIComponent(this.keywords));
         }
-        var cleanCategories = this.categories.map(function(word){ return word; });
+        const cleanCategories = this.categories.map(function(word){ return word; });
         if (cleanCategories.length > 0) {
           query.push('categories=' + encodeURIComponent(cleanCategories.join(',')));
         }
         if (this.categoriesExcluded.length > 0) {
           query.push('exclude=' + encodeURIComponent(this.categoriesExcluded.join(',')));
         }
-        var cleanAges = this.ages.filter(function(word){ return word; });
+        const cleanAges = this.ages.filter(function(word){ return word; });
         if (cleanAges.length > 0) {
           query.push('ages=' + encodeURIComponent(cleanAges.join(',')));
         }
-        var cleanDays = this.days.filter(function(word){ return word; });
+        const cleanDays = this.days.filter(function(word){ return word; });
         if (cleanDays.length > 0) {
           query.push('days=' + encodeURIComponent(cleanDays.join(',')));
         }
-        var cleanWeeks = this.weeks.filter(function(word){ return word; });
+        const cleanWeeks = this.weeks.filter(function(word){ return word; });
         if (cleanWeeks.length > 0) {
           query.push('weeks=' + encodeURIComponent(cleanWeeks.join(',')));
         }
-        if (typeof this.current_page != 'undefined' && this.current_page > 0) {
+        if (typeof this.current_page !== 'undefined' && this.current_page > 0) {
           // Undefined pager_info means it is Daxko.
-          if (typeof pager_info == 'undefined' && typeof this.pages[this.current_page] != 'undefined') {
+          if (typeof pager_info === 'undefined' && typeof this.pages[this.current_page] !== 'undefined') {
             query.push('next=' + encodeURIComponent(this.pages[this.current_page]));
           }
         }
@@ -677,7 +719,7 @@
         }
         query.push('page=' + encodeURIComponent(this.current_page));
 
-        if (typeof this.sort != 'undefined' && this.sort !== '') {
+        if (typeof this.sort !== 'undefined' && this.sort !== '') {
           query.push('sort=' + encodeURIComponent(this.sort));
         }
 
@@ -687,7 +729,7 @@
 
         this.loading = true;
 
-        $.getJSON(url, function(data) {
+        getJson(url).then(function(data) {
           component.table = data.table;
           component.facets = data.facets;
           component.expanderSectionsConfig = data.expanderSectionsConfig;
@@ -709,7 +751,6 @@
             no_results: component.no_results,
             sort: component.sort,
           }});
-        }).done(function() {
           component.loading = false;
         });
         window.scrollTo(0,0);
@@ -732,7 +773,7 @@
         return address_out;
       },
       populatePopupMoreInfo: function(index) {
-        var component = this;
+        const component = this;
 
         // This means we already have all data so no need to run extra ajax call.
         if (component.table[index].availability_status !== '') {
@@ -776,10 +817,10 @@
           return;
         }
 
-        var url = drupalSettings.path.baseUrl + 'af/more-info';
+        let url = drupalSettings.path.baseUrl + 'af/more-info';
 
         // Pass all the query parameters to Details call so we could build the logging.
-        var query = [];
+        const query = [];
         query.push('log=' + encodeURIComponent(this.table[index].log_id));
         query.push('details=' + encodeURIComponent(this.table[index].name));
         query.push('nid=' + encodeURIComponent(this.table[index].nid));
@@ -793,7 +834,7 @@
         }
 
         component.moreInfoPopupLoading = true;
-        $.getJSON(url, function(data) {
+        getJson(url).then(function(data) {
           component.moreInfoPopupLoading = false;
 
           component.table[index].price = data.price;
@@ -812,7 +853,7 @@
           component.moreInfoPopup.description = component.table[index].description;
 
           component.moreInfoPopup.price = component.table[index].price;
-          let age_output = component.table[index].ages;
+          const age_output = component.table[index].ages;
           component.moreInfoPopup.ages = age_output;
           component.moreInfoPopup.gender = component.table[index].gender;
 
@@ -866,19 +907,19 @@
         this.current_page--;
         this.table = [];
         this.runAjaxRequest(false);
-        $('html, body').animate( { scrollTop: $('.schedule-dashboard__wrapper').offset().top - 200 }, 500 );
+        scrollToWrapper();
       },
       loadNextPage: function() {
         this.current_page++;
         this.table = [];
         this.runAjaxRequest(false);
-        $('html, body').animate( { scrollTop: $('.schedule-dashboard__wrapper').offset().top - 200 }, 500 );
+        scrollToWrapper();
       },
       loadPageNumber: function(number) {
         this.current_page = number;
         this.table = [];
         this.runAjaxRequest(false);
-        $('html, body').animate( { scrollTop: $('.schedule-dashboard__wrapper').offset().top - 200 }, 500 );
+        scrollToWrapper();
       },
       totalGroupCounter: function() {
         // Returns count of all applied filters.
@@ -889,22 +930,29 @@
   });
 
   Drupal.behaviors.openyGroupsCollapse = {
-    attach: function (context, settings) {
-      let groups = [
+    attach: function (context) {
+      const groups = [
         'scheduleGroup',
         'activityGroup',
         'locationGroup'
       ];
-      groups.map(function(group) {
-        $('#' + group).on('hide.bs.collapse', function () {
-          $("h3." + group + " > i").removeClass('minus').removeClass('fa-minus').addClass('fa-plus').addClass('plus');
-        });
-
-        $('#' + group).on('show.bs.collapse', function () {
-          $("h3." + group + " > i").removeClass('plus').removeClass('fa-plus').addClass('fa-minus').addClass('minus');
+      groups.forEach(function(group) {
+        // Bootstrap 4 fires its collapse events as library events, not DOM
+        // events, so a native listener cannot hear them; it sets aria-expanded
+        // on the toggle as the transition starts, so the icon follows that.
+        once('openy-groups-collapse', 'h3.' + group, context).forEach(function (toggle) {
+          new MutationObserver(function () {
+            const expanded = toggle.getAttribute('aria-expanded') === 'true';
+            const icon = toggle.querySelector(':scope > i');
+            if (!icon) {
+              return;
+            }
+            icon.classList.remove('plus', 'minus', 'fa-plus', 'fa-minus');
+            icon.classList.add(expanded ? 'fa-minus' : 'fa-plus', expanded ? 'minus' : 'plus');
+          }).observe(toggle, {attributes: true, attributeFilter: ['aria-expanded']});
         });
       });
     }
   }
 
-})(jQuery);
+})(Drupal, once);

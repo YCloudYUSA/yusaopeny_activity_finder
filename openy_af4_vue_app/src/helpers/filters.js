@@ -1,9 +1,9 @@
 export function activitiesList(src, activities) {
-  let filters = []
-  let activityDetails = value => {
+  const filters = []
+  const activityDetails = value => {
     let result = ''
     activities.forEach(activity_type => {
-      let activity = activity_type.value.find(item => String(item.value) === String(value))
+      const activity = activity_type.value.find(item => String(item.value) === String(value))
       if (activity) {
         result = activity_type.label + ' (' + activity.label + ')'
       }
@@ -16,10 +16,10 @@ export function activitiesList(src, activities) {
 }
 
 export function agesList(src, ages) {
-  let filters = []
-  let agesDetails = value => {
+  const filters = []
+  const agesDetails = value => {
     let result = ''
-    let age = ages.find(item => item.value === value)
+    const age = ages.find(item => item.value === value)
     if (age) {
       result = age.label
     }
@@ -31,10 +31,10 @@ export function agesList(src, ages) {
 }
 
 export function daysList(src, days) {
-  let filters = []
-  let dayDetails = value => {
+  const filters = []
+  const dayDetails = value => {
     let result = ''
-    let day = days.find(item => item.value === value)
+    const day = days.find(item => item.value === value)
     if (day) {
       result = day.search_value.charAt(0).toUpperCase() + day.search_value.slice(1)
     }
@@ -46,10 +46,10 @@ export function daysList(src, days) {
 }
 
 export function timesList(src, times) {
-  let filters = []
-  let timeDetails = value => {
+  const filters = []
+  const timeDetails = value => {
     let result = ''
-    let day = times.find(item => item.value === value)
+    const day = times.find(item => item.value === value)
     if (day) {
       result = day.label
     }
@@ -61,11 +61,11 @@ export function timesList(src, times) {
 }
 
 export function daysTimesList(src, daysTimes) {
-  let filters = []
-  let daysTimesDetails = value => {
+  const filters = []
+  const daysTimesDetails = value => {
     let result = ''
     daysTimes.forEach(day => {
-      let time = day.value.find(item => String(item.value) === String(value))
+      const time = day.value.find(item => String(item.value) === String(value))
       if (time) {
         result =
           day.search_value.charAt(0).toUpperCase() +
@@ -83,11 +83,11 @@ export function daysTimesList(src, daysTimes) {
 }
 
 export function locationsList(src, locations) {
-  let filters = []
-  let locationsDetails = value => {
+  const filters = []
+  const locationsDetails = value => {
     let result = ''
     locations.forEach(location_type => {
-      let location = location_type.value.find(item => item.value === value)
+      const location = location_type.value.find(item => item.value === value)
       if (location) {
         result = location.label
       }
@@ -100,10 +100,10 @@ export function locationsList(src, locations) {
 }
 
 export function weeksList(src, weeks) {
-  let filters = []
-  let weekDetails = value => {
+  const filters = []
+  const weekDetails = value => {
     let result = ''
-    let week = weeks.find(item => item.value === value)
+    const week = weeks.find(item => item.value === value)
     if (week) {
       result = week.label
     }
@@ -115,11 +115,11 @@ export function weeksList(src, weeks) {
 }
 
 export function durationsList(src, durations) {
-  let filters = [];
-  let durationDetails = value => {
+  const filters = [];
+  const durationDetails = value => {
     let result = '';
 
-    let duration = durations.find(item => item.value === value);
+    const duration = durations.find(item => item.value === value);
     if (duration) {
       result = duration.label;
     }
@@ -131,10 +131,10 @@ export function durationsList(src, durations) {
 }
 
 export function startMonthsList(src, startMonths) {
-  let filters = [];
-  let startMonthsDetails = value => {
+  const filters = [];
+  const startMonthsDetails = value => {
     let result = '';
-    let startMonth = startMonths.find(item => item.value === value);
+    const startMonth = startMonths.find(item => item.value === value);
     if (startMonths) {
       result = startMonth.label;
     }
