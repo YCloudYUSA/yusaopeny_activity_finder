@@ -1,6 +1,16 @@
 <template>
   <div class="fieldset-component">
-    <div class="fieldset-title" :class="{ collapsed: !isOpen }" @click="collapsible && toggleOpen()">
+    <div
+      class="fieldset-title"
+      :class="{ collapsed: !isOpen }"
+      :role="collapsible ? 'button' : null"
+      :tabindex="collapsible ? 0 : null"
+      :aria-expanded="collapsible ? String(isOpen) : null"
+      :aria-controls="collapsible ? collapseId : null"
+      @click="collapsible && toggleOpen()"
+      @keydown.enter.self.prevent="collapsible && toggleOpen()"
+      @keydown.space.self.prevent="collapsible && toggleOpen()"
+    >
       <span class="left">
         <span class="title">{{ label }}</span>
         <span v-if="counter" class="counter" :class="{ 'hide-counter': hideCounter }">
@@ -29,6 +39,7 @@
     </div>
     <div
       v-if="collapsible"
+      :id="collapseId"
       v-show="isOpen"
       role="tabpanel"
       class="fieldset-content"
