@@ -1,6 +1,16 @@
 <template>
   <div class="foldable-input-component">
-    <div class="foldable-title" :class="{ collapsed: !isOpen }" @click="isOpen = !isOpen">
+    <div
+      class="foldable-title"
+      :class="{ collapsed: !isOpen }"
+      role="button"
+      tabindex="0"
+      :aria-expanded="String(isOpen)"
+      :aria-controls="collapseId"
+      @click="isOpen = !isOpen"
+      @keydown.enter.self.prevent="isOpen = !isOpen"
+      @keydown.space.self.prevent="isOpen = !isOpen"
+    >
       <span class="left">
         <span class="input" @click.stop="onInputClick"></span>
         <span class="title">
@@ -13,7 +23,7 @@
         <font-awesome-icon icon="chevron-up" />
       </span>
     </div>
-    <div v-show="isOpen" role="tabpanel" class="foldable-content">
+    <div :id="collapseId" v-show="isOpen" role="tabpanel" class="foldable-content">
       <slot />
     </div>
   </div>
