@@ -96,6 +96,9 @@ function openy_activity_finder_theme() {
         'skip_wizard' => FALSE,
         'show_category_tags_step' => FALSE,
         'show_activity_step' => TRUE,
+        'age_filter_separate' => FALSE,
+        'filters_alphabetical' => FALSE,
+        'activities_flat' => FALSE,
       ],
     ],
   ];

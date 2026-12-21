@@ -7,143 +7,171 @@
       <a role="button" @click="clearFilters">{{ t('Clear Filters') }}</a>
     </div>
     <div class="filters">
-      <Fieldset
-        :label="t('Schedules')"
-        :collapse-id="id + '-toggle-schedules'"
-        :collapsed="fieldsetCollapseState('schedule')"
-        :counter="scheduleFiltersCount"
-        :hide-counter="true"
-        :filters-on-top="filtersOnTop"
-        :active-id="activeFieldset"
-        @activate="activeFieldset = $event"
-      >
-        <div class="schedules-filter-component">
+      <template v-for="section in sections" :key="section.key">
+        <Fieldset
+          v-if="section.key === 'ages'"
+          :label="section.label"
+          :collapse-id="id + '-toggle-ages'"
+          :collapsed="fieldsetCollapseState('schedule')"
+          :counter="selectedAges.length"
+          :hide-counter="true"
+          :filters-on-top="filtersOnTop"
+          :active-id="activeFieldset"
+          @activate="activeFieldset = $event"
+        >
           <AgesFilter
             :id="id + '-ages-filter'"
             v-model="selectedAges"
             :ages="ages"
             :max-ages="maxAges"
             :facets="data.facets.static_age_filter ? data.facets.static_age_filter : []"
+            :headless="true"
           />
-          <DaysFilter
-            v-if="legacyMode && !weeksFilter"
-            :id="id + '-days-filter'"
-            v-model="selectedDays"
-            :days="days"
-            :facets="data.facets.days_of_week"
-          />
-          <DaysTimesFilter
-            v-if="!legacyMode && !weeksFilter"
-            :id="id + '-days-times-filter'"
-            v-model="selectedDaysTimes"
-            :days-times="daysTimes"
-            :facets="data.facets.af_weekdays_parts_of_day"
-          />
-          <WeeksFilter
-            v-if="weeksFilter"
-            :id="id + '-weeks-filter'"
-            v-model="selectedWeeks"
-            :weeks="weeks"
-            :facets="data.facets.static_weeks_filter"
-          />
-        </div>
-      </Fieldset>
+        </Fieldset>
 
-      <Fieldset
-        v-if="categoryTags.length && showCategoryTagsStep"
-        :label="t('Categories')"
-        :collapse-id="id + '-toggle-category-tags'"
-        :collapsed="fieldsetCollapseState('category_tags')"
-        :counter="categoryTagsFiltersCount"
-        :hide-counter="true"
-        :filters-on-top="filtersOnTop"
-        :active-id="activeFieldset"
-        @activate="activeFieldset = $event"
-      >
-        <CategoryTagsFilter
-          :id="id + '-category-tags-filter'"
-          v-model="selectedCategoryTags"
-          :category-tags="categoryTags"
-          :facets="data.facets.field_session_category_tags ? data.facets.field_session_category_tags : []"
-          :limit-by-category-tag="limitByCategoryTag"
-          :exclude-by-category-tag="excludeByCategoryTag"
-          variant="list"
-        />
-      </Fieldset>
+        <Fieldset
+          v-if="section.key === 'schedules'"
+          :label="section.label"
+          :collapse-id="id + '-toggle-schedules'"
+          :collapsed="fieldsetCollapseState('schedule')"
+          :counter="scheduleFiltersCount"
+          :hide-counter="true"
+          :filters-on-top="filtersOnTop"
+          :active-id="activeFieldset"
+          @activate="activeFieldset = $event"
+        >
+          <div class="schedules-filter-component">
+            <AgesFilter
+              v-if="!ageFilterSeparate"
+              :id="id + '-ages-filter'"
+              v-model="selectedAges"
+              :ages="ages"
+              :max-ages="maxAges"
+              :facets="data.facets.static_age_filter ? data.facets.static_age_filter : []"
+            />
+            <DaysFilter
+              v-if="legacyMode && !weeksFilter"
+              :id="id + '-days-filter'"
+              v-model="selectedDays"
+              :days="days"
+              :facets="data.facets.days_of_week"
+            />
+            <DaysTimesFilter
+              v-if="!legacyMode && !weeksFilter"
+              :id="id + '-days-times-filter'"
+              v-model="selectedDaysTimes"
+              :days-times="daysTimes"
+              :facets="data.facets.af_weekdays_parts_of_day"
+            />
+            <WeeksFilter
+              v-if="weeksFilter"
+              :id="id + '-weeks-filter'"
+              v-model="selectedWeeks"
+              :weeks="weeks"
+              :facets="data.facets.static_weeks_filter"
+            />
+          </div>
+        </Fieldset>
 
-      <Fieldset
-        v-if="showActivityStep"
-        :label="t('Activities')"
-        :collapse-id="id + '-toggle-activities'"
-        :collapsed="fieldsetCollapseState('category')"
-        :counter="activityFiltersCount"
-        :hide-counter="true"
-        :filters-on-top="filtersOnTop"
-        :active-id="activeFieldset"
-        @activate="activeFieldset = $event"
-      >
-        <ActivitiesFilter
-          :id="id + '-activities-filter'"
-          v-model="selectedActivities"
-          :activities="activities"
-          :facets="data.facets.field_activity_category"
-          :multiple="!daxko"
-          :limit-by-category="limitByCategory"
-          :exclude-by-category="excludeByCategory"
-        />
-      </Fieldset>
+        <Fieldset
+          v-if="section.key === 'category_tags'"
+          :label="section.label"
+          :collapse-id="id + '-toggle-category-tags'"
+          :collapsed="fieldsetCollapseState('category_tags')"
+          :counter="categoryTagsFiltersCount"
+          :hide-counter="true"
+          :filters-on-top="filtersOnTop"
+          :active-id="activeFieldset"
+          @activate="activeFieldset = $event"
+        >
+          <CategoryTagsFilter
+            :id="id + '-category-tags-filter'"
+            v-model="selectedCategoryTags"
+            :category-tags="categoryTags"
+            :facets="data.facets.field_session_category_tags ? data.facets.field_session_category_tags : []"
+            :limit-by-category-tag="limitByCategoryTag"
+            :exclude-by-category-tag="excludeByCategoryTag"
+            variant="list"
+          />
+        </Fieldset>
 
-      <Fieldset
-        :label="t('Locations')"
-        :collapse-id="id + '-toggle-locations'"
-        :collapsed="fieldsetCollapseState('locations')"
-        :counter="locationFiltersCount"
-        :hide-counter="true"
-        :filters-on-top="filtersOnTop"
-        :active-id="activeFieldset"
-        @activate="activeFieldset = $event"
-      >
-        <LocationsFilter
-          :id="id + '-locations-filter'"
-          v-model="selectedLocations"
-          :locations="locations"
-          :facets="data.facets.locations"
-          :limit-by-location="limitByLocation"
-          :exclude-by-location="excludeByLocation"
-        />
-      </Fieldset>
-      <Fieldset
-        v-if="inMembershipsFilter || durationFilter || startMonthFilter"
-        :label="t('Additional')"
-        :collapse-id="id + '-toggle-additional'"
-        :collapsed="fieldsetCollapseState('additional')"
-        :counter="additionalFiltersCount"
-        :hide-counter="true"
-        :filters-on-top="filtersOnTop"
-        :active-id="activeFieldset"
-        @activate="activeFieldset = $event"
-      >
-        <InMembershipsFilter
-          v-if="inMembershipsFilter"
-          :id="id + '-in-memberships-filter'"
-          v-model="selectedInMemberships"
-          :facets="data.facets.field_session_in_mbrsh"
-        />
-        <DurationsFilter
-          v-if="durationFilter"
-          :id="id + '-duration-filter'"
-          v-model="selectedDurations"
-          :durations="durations"
-          :facets="data.facets.durations"
-        />
-        <StartMonthsFilter
-          v-if="startMonthFilter"
-          :id="id + '-start-months-filter'"
-          v-model="selectedStartMonths"
-          :start-months="startMonths"
-          :facets="data.facets.start_months"
-        />
-      </Fieldset>
+        <Fieldset
+          v-if="section.key === 'activities'"
+          :label="section.label"
+          :collapse-id="id + '-toggle-activities'"
+          :collapsed="fieldsetCollapseState('category')"
+          :counter="activityFiltersCount"
+          :hide-counter="true"
+          :filters-on-top="filtersOnTop"
+          :active-id="activeFieldset"
+          @activate="activeFieldset = $event"
+        >
+          <ActivitiesFilter
+            :id="id + '-activities-filter'"
+            v-model="selectedActivities"
+            :activities="activities"
+            :facets="data.facets.field_activity_category"
+            :multiple="!daxko"
+            :limit-by-category="limitByCategory"
+            :exclude-by-category="excludeByCategory"
+            :flat="activitiesFlat"
+          />
+        </Fieldset>
+
+        <Fieldset
+          v-if="section.key === 'locations'"
+          :label="section.label"
+          :collapse-id="id + '-toggle-locations'"
+          :collapsed="fieldsetCollapseState('locations')"
+          :counter="locationFiltersCount"
+          :hide-counter="true"
+          :filters-on-top="filtersOnTop"
+          :active-id="activeFieldset"
+          @activate="activeFieldset = $event"
+        >
+          <LocationsFilter
+            :id="id + '-locations-filter'"
+            v-model="selectedLocations"
+            :locations="locations"
+            :facets="data.facets.locations"
+            :limit-by-location="limitByLocation"
+            :exclude-by-location="excludeByLocation"
+          />
+        </Fieldset>
+
+        <Fieldset
+          v-if="section.key === 'additional'"
+          :label="section.label"
+          :collapse-id="id + '-toggle-additional'"
+          :collapsed="fieldsetCollapseState('additional')"
+          :counter="additionalFiltersCount"
+          :hide-counter="true"
+          :filters-on-top="filtersOnTop"
+          :active-id="activeFieldset"
+          @activate="activeFieldset = $event"
+        >
+          <InMembershipsFilter
+            v-if="inMembershipsFilter"
+            :id="id + '-in-memberships-filter'"
+            v-model="selectedInMemberships"
+            :facets="data.facets.field_session_in_mbrsh"
+          />
+          <DurationsFilter
+            v-if="durationFilter"
+            :id="id + '-duration-filter'"
+            v-model="selectedDurations"
+            :durations="durations"
+            :facets="data.facets.durations"
+          />
+          <StartMonthsFilter
+            v-if="startMonthFilter"
+            :id="id + '-start-months-filter'"
+            v-model="selectedStartMonths"
+            :start-months="startMonths"
+            :facets="data.facets.start_months"
+          />
+        </Fieldset>
+      </template>
     </div>
     <div class="filters-footer" :class="footerClasses">
       <div class="buttons">
@@ -348,6 +376,18 @@ export default {
     filtersOnTop: {
       type: Boolean,
       default: false
+    },
+    ageFilterSeparate: {
+      type: Boolean,
+      default: false
+    },
+    filtersAlphabetical: {
+      type: Boolean,
+      default: false
+    },
+    activitiesFlat: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -366,9 +406,20 @@ export default {
     }
   },
   computed: {
+    sections() {
+      const sections = [
+        { key: 'ages', label: this.t('Age'), shown: this.ageFilterSeparate },
+        { key: 'schedules', label: this.t('Schedules'), shown: true },
+        { key: 'category_tags', label: this.t('Categories'), shown: this.categoryTags.length > 0 && this.showCategoryTagsStep },
+        { key: 'activities', label: this.t('Activities'), shown: this.showActivityStep },
+        { key: 'locations', label: this.t('Locations'), shown: true },
+        { key: 'additional', label: this.t('Additional'), shown: this.inMembershipsFilter || this.durationFilter || this.startMonthFilter }
+      ].filter(section => section.shown)
+      return this.filtersAlphabetical ? sections.sort((a, b) => a.label.localeCompare(b.label)) : sections
+    },
     scheduleFiltersCount() {
       return (
-        this.selectedAges.length +
+        (this.ageFilterSeparate ? 0 : this.selectedAges.length) +
         this.selectedDays.length +
         this.selectedDaysTimes.length +
         this.selectedWeeks.length

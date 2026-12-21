@@ -4,6 +4,7 @@
     :collapse-id="id + '-toggle'"
     :counter="filtersCount"
     :counter-max="maxAges"
+    :headless="headless"
     class="ages-filter-component"
   >
     <div class="row">
@@ -55,6 +56,10 @@ export default {
     maxAges: {
       type: Number,
       required: true
+    },
+    headless: {
+      type: Boolean,
+      default: false
     }
   },
   data() {

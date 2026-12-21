@@ -33,6 +33,9 @@
  * - in_memberships_filter
  * - start_month_filter
  * - duration_filter
+ * - age_filter_separate
+ * - filters_alphabetical
+ * - activities_flat
  */
  *
 #}
@@ -81,6 +84,9 @@
       :skip-wizard="{{ skip_wizard|json_encode }}"
       :show-category-tags-step="{{ show_category_tags_step|json_encode }}"
       :show-activity-step="{{ show_activity_step|json_encode }}"
+      :age-filter-separate="{{ age_filter_separate|json_encode }}"
+      :filters-alphabetical="{{ filters_alphabetical|json_encode }}"
+      :activities-flat="{{ activities_flat|json_encode }}"
     ></activity-finder>
   </div>
 </div>

@@ -68,6 +68,9 @@
           :filters-section-config="filtersSectionConfig"
           :show-category-tags-step="showCategoryTagsStep"
           :show-activity-step="showActivityStep"
+          :age-filter-separate="ageFilterSeparate"
+          :filters-alphabetical="filtersAlphabetical"
+          :activities-flat="activitiesFlat"
           :daxko="daxko"
           :bs-version="bsVersion"
           :limit-by-category="limitByCategory"
@@ -236,6 +239,9 @@
           :filters-section-config="filtersSectionConfig"
           :show-category-tags-step="showCategoryTagsStep"
           :show-activity-step="showActivityStep"
+          :age-filter-separate="ageFilterSeparate"
+          :filters-alphabetical="filtersAlphabetical"
+          :activities-flat="activitiesFlat"
           :daxko="daxko"
           :bs-version="bsVersion"
           :limit-by-category="limitByCategory"
@@ -476,6 +482,18 @@ export default {
     showActivityStep: {
       type: Boolean,
       default: true
+    },
+    ageFilterSeparate: {
+      type: Boolean,
+      default: false
+    },
+    filtersAlphabetical: {
+      type: Boolean,
+      default: false
+    },
+    activitiesFlat: {
+      type: Boolean,
+      default: false
     }
   },
   data() {

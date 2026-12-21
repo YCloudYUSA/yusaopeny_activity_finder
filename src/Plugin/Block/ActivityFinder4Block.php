@@ -112,6 +112,9 @@ class ActivityFinder4Block extends BlockBase implements ContainerFactoryPluginIn
       'category_filter_mode' => 'activity',
       'show_category_tags_step' => 0,
       'show_activity_step' => 1,
+      'age_filter_separate' => 0,
+      'filters_alphabetical' => 0,
+      'activities_flat' => 0,
     ];
   }
 
@@ -253,6 +256,9 @@ class ActivityFinder4Block extends BlockBase implements ContainerFactoryPluginIn
       '#skip_wizard' => (bool) $conf['skip_wizard'],
       '#show_category_tags_step' => (bool) ($conf['show_category_tags_step'] ?? FALSE),
       '#show_activity_step' => (bool) ($conf['show_activity_step'] ?? TRUE),
+      '#age_filter_separate' => (bool) ($conf['age_filter_separate'] ?? FALSE),
+      '#filters_alphabetical' => (bool) ($conf['filters_alphabetical'] ?? FALSE),
+      '#activities_flat' => (bool) ($conf['activities_flat'] ?? FALSE),
       '#background_image' => [
         'mobile' => $image_mobile,
         'desktop' => $image_desktop,
@@ -503,6 +509,30 @@ class ActivityFinder4Block extends BlockBase implements ContainerFactoryPluginIn
       '#default_value' => $conf['skip_wizard'],
     ];
 
+    $form['filters_display'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Filters display'),
+      '#open' => FALSE,
+    ];
+    $form['filters_display']['age_filter_separate'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Show Age as a separate filter'),
+      '#description' => $this->t('Moves the ages out of the Schedules filter into an Age filter of their own.'),
+      '#default_value' => $conf['age_filter_separate'] ?? 0,
+    ];
+    $form['filters_display']['filters_alphabetical'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Order filters alphabetically'),
+      '#description' => $this->t('Orders the filters by their translated titles, e.g. Activities, Age, Locations, Schedules.'),
+      '#default_value' => $conf['filters_alphabetical'] ?? 0,
+    ];
+    $form['filters_display']['activities_flat'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Show activities without program headings'),
+      '#description' => $this->t('Lists the activities of all programs in one alphabetical list in the Activities filter.'),
+      '#default_value' => $conf['activities_flat'] ?? 0,
+    ];
+
     $form['background_image'] = [
       '#type' => 'media_library',
       '#allowed_bundles' => ['image'],
@@ -547,6 +577,10 @@ class ActivityFinder4Block extends BlockBase implements ContainerFactoryPluginIn
     $this->configuration['in_memberships_filter'] = $additional_filters['in_memberships_filter'];
     $this->configuration['hide_home_branch_block'] = $form_state->getValue('hide_home_branch_block');
     $this->configuration['skip_wizard'] = $form_state->getValue('skip_wizard');
+    $filters_display = $form_state->getValue('filters_display');
+    $this->configuration['age_filter_separate'] = (int) $filters_display['age_filter_separate'];
+    $this->configuration['filters_alphabetical'] = (int) $filters_display['filters_alphabetical'];
+    $this->configuration['activities_flat'] = (int) $filters_display['activities_flat'];
     $mode = $location_category['category_filter_mode'] ?? 'activity';
     $this->configuration['category_filter_mode'] = $mode;
     $this->configuration['show_category_tags_step'] = (int) ($mode === 'category_tag');
