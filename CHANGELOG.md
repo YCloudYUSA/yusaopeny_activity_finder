@@ -8,6 +8,13 @@ via its `.info.yml` `version` key.
 
 ## [Unreleased]
 
+### AF4: filter display options
+
+#### Added
+
+- **Filters display** — Three block settings, all off by default: *Show Age as a separate filter* (moves the ages out of Schedules into an Age filter), *Order filters alphabetically* (by translated title) and *Show activities without program headings* (one alphabetical list in the Activities filter). Rebuilt `dist/`.
+- **Filters on Top** — The separate Age filter gets its own width, two columns on narrow screens.
+
 ### AF4: Category Tags, Filters on Top and location fixes
 
 Requires `drupal/openy_node_session` `^2.4` (Category Tags vocabulary and

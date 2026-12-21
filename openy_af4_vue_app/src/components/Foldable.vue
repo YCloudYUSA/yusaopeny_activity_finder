@@ -1,6 +1,7 @@
 <template>
   <div class="foldable-component">
     <div
+      v-if="!headless"
       class="foldable-title"
       :class="{ collapsed: !isOpen }"
       role="button"
@@ -27,7 +28,7 @@
         <font-awesome-icon icon="chevron-up" />
       </span>
     </div>
-    <div :id="collapseId" v-show="isOpen" role="tabpanel" class="foldable-content">
+    <div :id="collapseId" v-show="headless || isOpen" :role="headless ? null : 'tabpanel'" class="foldable-content">
       <slot />
     </div>
   </div>
@@ -52,6 +53,11 @@ export default {
     counterMax: {
       type: Number,
       default: 0
+    },
+    // Without a title the content is always shown.
+    headless: {
+      type: Boolean,
+      default: false
     }
   },
   data() {

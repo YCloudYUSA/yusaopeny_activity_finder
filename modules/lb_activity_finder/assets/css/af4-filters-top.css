@@ -273,9 +273,15 @@
 }
 
 /* Age column ~45% */
-.af4-filters-top .ages-filter-component {
+.af4-filters-top .schedules-filter-component .ages-filter-component {
   flex: 0 0 45%;
   max-width: 45%;
+}
+
+/* Age as a filter of its own: room for three age group labels per row */
+.af4-filters-top .fieldset-content > .ages-filter-component {
+  width: 480px;
+  max-width: 100%;
 }
 
 /* Day/Time column takes remaining space */
@@ -448,5 +454,10 @@
   .af4-filters-top .days-times-filter-component {
     flex: 0 0 100%;
     max-width: 100%;
+  }
+
+  .af4-filters-top .fieldset-content > .ages-filter-component .age-option {
+    flex: 0 0 50%;
+    max-width: 50%;
   }
 }

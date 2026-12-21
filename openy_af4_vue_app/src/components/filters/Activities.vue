@@ -1,11 +1,12 @@
 <template>
   <div class="activities-filter-component">
     <Foldable
-      v-for="(item_type, index) in filteredActivities"
+      v-for="(item_type, index) in activityGroups"
       :key="id + '-activity-type-' + index"
       :label="item_type.label"
       :collapse-id="id + '-toggle-' + index"
       :counter="subFiltersCount(index)"
+      :headless="flat"
     >
       <div
         v-for="item in item_type.value"
@@ -63,6 +64,10 @@ export default {
     excludeByCategory: {
       type: Array,
       required: true
+    },
+    flat: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -71,6 +76,17 @@ export default {
     }
   },
   computed: {
+    activityGroups() {
+      return this.flat ? [{ label: '', value: this.flatActivities }] : this.filteredActivities
+    },
+    flatActivities() {
+      // Programs can share an activity, so it is listed once.
+      const byValue = new Map()
+      Object.values(this.filteredActivities).forEach(group => {
+        group.value.forEach(item => byValue.set(String(item.value), item))
+      })
+      return [...byValue.values()].sort((a, b) => a.label.localeCompare(b.label))
+    },
     filteredActivities() {
       if (!this.excludeByCategory.length && !this.limitByCategory.length) {
         return this.activities
